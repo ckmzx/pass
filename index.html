@@ -4,7 +4,7 @@
   <meta name="naver-site-verification" content="e8975671173f0e8ed533b6d560d118835e7fbf18" />
   <meta name="naver-site-verification" content="8e6a8fea8cd5254c4a00c70e5b0ead990ab2afd2" />
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="패스체대입시 - 기록, 전략, 관리로 완성하는 체대입시" />
   <meta property="og:title" content="패스체대입시 | 합격을 설계하다">
   <meta property="og:description" content="패스체대입시 - 기록, 전략, 관리로 완성하는 체대입시">
@@ -44,12 +44,57 @@
   .quick-grid .quick-link .quick-icon{flex-basis:30px;height:30px;border-radius:9px}
   .quick-grid .quick-link .quick-icon svg{width:18px;height:18px}
 }
+
+/* PASS mobile UX phase 1 */
+.mobile-contact-bar,.hero-points{display:none}
+.menu{width:44px;height:44px;padding:0;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;color:var(--ink);line-height:1}
+.menu:focus-visible,.mobile-contact-bar a:focus-visible{outline:3px solid #1769ff;outline-offset:2px}
+html{scroll-padding-top:90px}
+@media(max-width:1100px){
+  .menu{display:flex}
+  .nav-links.open{top:100%;max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:contain}
+}
+@media(max-width:780px){
+  html{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  header{height:calc(64px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+  header .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand-logo{height:34px}
+  .nav-links.open{left:0;right:0;max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px) - 72px - env(safe-area-inset-bottom,0px));padding:8px 16px 14px}
+  .nav-links.open a{padding:14px 12px;min-height:48px}
+  .hero{min-height:0;padding:calc(64px + env(safe-area-inset-top,0px) + 26px) 0 36px}
+  .hero-inner{min-height:0}
+  .hero-grid{gap:20px}
+  .hero h1{font-size:clamp(30px,8.9vw,38px);letter-spacing:-1.8px;line-height:1.16}
+  .hero h1 br{display:none}
+  .hero p{font-size:15px;line-height:1.65;margin:15px 0 16px}
+  .hero .eyebrow{font-size:12px;line-height:1.4;margin:0 0 10px}
+  .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero-actions .button{min-height:48px;padding:12px 7px;border-radius:7px;font-size:13px;white-space:normal;text-align:center}
+  .hero-actions .primary{background:#1769ff}
+  .hero-points{display:flex;flex-wrap:wrap;gap:7px 12px;margin:14px 0 0;padding:0;list-style:none;color:#e4eefb;font-size:12px;font-weight:600;line-height:1.5}
+  .hero-points li{display:flex;align-items:center;gap:5px}
+  .hero-points li:before{content:'✓';color:#70c8ff;font-size:13px;font-weight:900}
+  .hero-gallery{height:clamp(160px,48vw,240px)}
+  .hero-photo{width:66%;height:74%;border-width:3px;border-radius:9px}
+  .quick{margin-top:-16px}
+  .mobile-contact-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.75fr);gap:5px;position:fixed;z-index:19;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:#fff;border-top:1px solid #e5e9f1;box-shadow:0 -5px 22px rgba(8,27,54,.10)}
+  .mobile-contact-bar a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:52px;border-radius:8px;color:#003887;font-size:12px;font-weight:800;line-height:1.2;text-align:center}
+  .mobile-contact-bar a svg{width:20px;height:20px;flex:none}
+  .mobile-contact-bar .mobile-book{flex-direction:row;gap:7px;background:#003887;color:#fff;font-size:13px;padding:0 5px}
+  .mobile-contact-bar .mobile-book svg{width:18px;height:18px}
+  .mobile-contact-bar a:active{opacity:.8}
+  .floating{display:none}
+  .program-close{width:44px;height:44px;right:16px;top:15px}
+  #result .result-carousel-controls button{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-  <header><div class="wrap nav"><a href="#top" class="brand" aria-label="패스체대입시 홈"><img src="./logo.png" alt="패스체대입시" class="brand-logo"></a><nav class="nav-links"><a href="#about">인천송도센터 소개</a><a href="#program">프로그램</a><a href="#process">합격 관리</a><a href="#result">온라인 관리</a><a href="https://blog.naver.com/passincheon" target="_blank" rel="noopener noreferrer">블로그</a><a href="https://www.instagram.com/pass_incheon/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav><a class="nav-cta" href="#consult">무료 상담 신청</a><button class="menu" aria-label="메뉴 열기" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button></div></header>
+  <header><div class="wrap nav"><a href="#top" class="brand" aria-label="패스체대입시 홈"><img src="./logo.png" alt="패스체대입시" class="brand-logo"></a><nav class="nav-links" id="main-navigation" aria-label="주 메뉴"><a href="#about">인천송도센터 소개</a><a href="#program">프로그램</a><a href="#process">합격 관리</a><a href="#result">온라인 관리</a><a href="https://blog.naver.com/passincheon" target="_blank" rel="noopener noreferrer">블로그</a><a href="https://www.instagram.com/pass_incheon/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav><a class="nav-cta" href="#consult">무료 상담 신청</a><button type="button" class="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-navigation">☰</button></div></header>
   <main id="top">
-    <section class="hero"><div class="wrap hero-inner"><div class="hero-grid"><div><p class="eyebrow" style="color:#70c8ff">패스체대입시 인천송도센터</p><h1>합격은 우연이 아니라<br><em>설계</em>입니다.</h1><p>기록의 변화부터 대학별 전략까지.<br>인천송도센터는 학생 한 명의 목표를 끝까지 함께 설계합니다.</p><div class="hero-actions"><a class="button primary" href="#consult">1:1 상담 신청하기</a><a class="button secondary" href="#program">프로그램 살펴보기</a></div></div><div class="hero-side hero-gallery" aria-label="인천송도센터 학원 사진 슬라이드"><div class="hero-photo hero-photo--one"><img src="./top_1.jpg" alt="인천송도센터 학원 사진 1" loading="eager" decoding="async"></div><div class="hero-photo hero-photo--two"><img src="./top_2.jpg" alt="인천송도센터 학원 사진 2" loading="eager" decoding="async"></div></div></div></div></section>
+    <section class="hero"><div class="wrap hero-inner"><div class="hero-grid"><div><p class="eyebrow" style="color:#70c8ff">패스체대입시 인천송도센터</p><h1>합격은 우연이 아니라<br> <em>설계</em>입니다.</h1><p>기록의 변화부터 대학별 전략까지.<br>인천송도센터는 학생 한 명의 목표를 끝까지 함께 설계합니다.</p><div class="hero-actions"><a class="button primary" href="#consult">1:1 상담 신청하기</a><a class="button secondary" href="#program">프로그램 살펴보기</a></div><ul class="hero-points"><li>대규모 실내 체육관</li><li>AI 실기 분석</li><li>수시·정시 컨설팅</li></ul></div><div class="hero-side hero-gallery" aria-label="인천송도센터 학원 사진 슬라이드"><div class="hero-photo hero-photo--one"><img src="./top_1.jpg" alt="인천송도센터 학원 사진 1" loading="eager" decoding="async"></div><div class="hero-photo hero-photo--two"><img src="./top_2.jpg" alt="인천송도센터 학원 사진 2" loading="eager" decoding="async"></div></div></div></div></section>
     <div class="wrap quick"><div class="quick-grid"><a class="quick-item quick-link quick-link--01" href="./greeting/" aria-label="인사말 보기"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 1-8 8H7l-4 2v-6a8 8 0 1 1 17-4Z"/><path d="M8 10h8M8 13h5"/></svg></span><span class="quick-name">인사말</span></a><a class="quick-item quick-link quick-link--02" href="./partners/" aria-label="협력 업체 보기"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1"/><path d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1"/></svg></span><span class="quick-name">협력 업체</span></a><a class="quick-item quick-link quick-link--03" href="#process" aria-label="명예의 전당 보기"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/><path d="M7 5H4v3a4 4 0 0 0 4 4M17 5h3v3a4 4 0 0 1-4 4M12 14v5M8 21h8"/></svg></span><span class="quick-name">명예의 전당</span></a><a class="quick-item quick-link quick-link--04" href="https://naver.me/5ZJnyauB" aria-label="오시는 길 보기"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="quick-name">오시는 길</span></a></div></div>
     <section id="about"><div class="wrap intro-grid"><div><p class="eyebrow">Why pass</p><h2 class="section-title">운동을 가르치기 전에,<br>학생의 가능성을 읽습니다.</h2><p class="section-copy">체대입시는 단순히 기록을 높이는 과정이 아닙니다. 실기 종목, 교과 성적, 모의고사, 지원 성향을 한 흐름으로 연결해야 합니다. 패스은 측정 가능한 데이터와 현장 코칭을 바탕으로, 학생별 합격 경로를 만듭니다.</p><ul class="feature-list"><li>학생별 체형·기초체력 기반 맞춤 진단 <span>01</span></li><li>정기 테스트와 AI 영상 분석 피드백 <span>02</span></li><li>Z-ONE·가디언 기반 전형·대학별 맞춤 컨설팅 <span>03</span></li></ul></div><div class="focus-banners" aria-label="관련 서비스 안내"><a href="https://z-one.kr/" target="_blank" rel="noopener noreferrer" aria-label="Z-ONE 사이트 방문, 새 창"><img src="./banner_1.png" alt="Z-ONE 체대입시 서비스 안내" loading="lazy"></a><a href="./focus-motion-ai/" aria-label="Focus Motion AI 사이트 보기"><img src="./banner_2.png" alt="Focus Motion AI 실기 분석 안내" loading="lazy"></a></div></div></section>
     <section class="programs" id="program"><div class="wrap"><div class="program-head"><div><p class="eyebrow">Programs</p><h2 class="section-title">목표에 따라 다른,<br>정확한 훈련의 시작</h2></div><p class="section-copy">현재 학년과 지원 전형, 실기 수준에 맞춰<br>훈련과 컨설팅의 밀도를 다르게 설계합니다.</p></div><div class="program-grid"><article class="program"><button type="button" class="program-trigger" data-program="g1" aria-haspopup="dialog" aria-controls="program-dialog" aria-label="예비 고1 입시 기초설계반 상세 보기"></button><div class="program-index">PROGRAM 01</div><h3>예비 고1<br>입시 기초설계반</h3><p>학생부종합전형을 포함한 수시 및 정시 전형 지원 초기 전략과 기초체력을 만드는 시작 과정입니다.</p><span class="program-arrow">→</span></article><article class="program"><button type="button" class="program-trigger" data-program="g2" aria-haspopup="dialog" aria-controls="program-dialog" aria-label="고2 기록 상승 집중반 상세 보기"></button><div class="program-index">PROGRAM 02</div><h3>고2<br>기록 상승 집중반</h3><p>정기 측정과 종목별 기술 훈련을 통해 실질적인 기록 변화를 만드는 핵심 과정입니다.</p><span class="program-arrow">→</span></article><article class="program"><button type="button" class="program-trigger" data-program="g3" aria-haspopup="dialog" aria-controls="program-dialog" aria-label="고3·N수 입시 완성반 상세 보기"></button><div class="program-index">PROGRAM 03</div><h3>고3·N수<br>입시 완성반</h3><p>실기 고도화와 지원 대학 분석, 모의 실기 환경까지 합격에 필요한 마지막을 관리합니다.</p><span class="program-arrow">→</span></article></div></div></section>
@@ -59,6 +104,31 @@
   </main>
   <footer><div class="wrap"><div class="footer-grid"><div><div class="footer-brand">패스체대입시 인천송도센터</div><p class="footer-info">대표자명: 조경민 외 1명 · 사업자등록번호: 402-96-34451<br>인천시 연수구 새말로 27, 동남스포피아 3층<br>상담문의: 032-721-3747 · passincheon@naver.com<br>체육시설업자배상책임보험 가입업체</p></div><div class="footer-links"><a href="#about">학원소개</a><a href="#program">프로그램</a><a href="#consult">상담신청</a><a href="#top">상단</a></div></div><div class="copyright">© 2026 PASS INCHEON SONGDO CENTER. ALL RIGHTS RESERVED.</div></div></footer>
   <a class="floating" href="#consult">상담 신청 ↗</a>
+<nav class="mobile-contact-bar" aria-label="빠른 상담 및 위치 안내">
+    <a href="tel:032-721-3747"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.9 19.9 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L9 11a16 16 0 0 0 4 4l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 2.7 3z"/></svg>전화 상담</a>
+    <a href="https://naver.me/5ZJnyauB" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>오시는 길</a>
+    <a class="mobile-book" href="https://naver.me/5ZJnyauB" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"/></svg>무료 상담 예약</a>
+  </nav>
+<script>
+(function(){
+  const button=document.querySelector('.menu'), nav=document.getElementById('main-navigation');
+  if(!button||!nav)return;
+  const narrow=window.matchMedia('(max-width:1100px)');
+  function setMenu(open,returnFocus){
+    nav.classList.toggle('open',open);
+    button.setAttribute('aria-expanded',String(open));
+    button.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');
+    button.textContent=open?'×':'☰';
+    if(returnFocus)button.focus();
+  }
+  button.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
+  nav.addEventListener('click',event=>{if(event.target.closest('a'))setMenu(false)});
+  document.addEventListener('click',event=>{if(nav.classList.contains('open')&&!nav.contains(event.target)&&!button.contains(event.target))setMenu(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('open'))setMenu(false,true)});
+  const onResize=()=>{if(!narrow.matches)setMenu(false)};
+  if(narrow.addEventListener)narrow.addEventListener('change',onResize);else if(narrow.addListener)narrow.addListener(onResize);
+})();
+</script>
 <dialog id="program-dialog" class="program-dialog" aria-labelledby="program-title"><div class="program-modal-inner"><button type="button" class="program-close" aria-label="프로그램 안내 닫기">×</button><div class="program-kicker">PASS PROGRAM</div><h2 id="program-title"></h2><p class="program-lead" id="program-lead"></p><h3>프로그램 안내</h3><ul id="program-items"></ul><p class="program-note">구체적인 훈련 구성과 일정은 상담 시 안내합니다.</p><div class="program-cta"><a href="https://naver.me/5ZJnyauB" target="_blank" rel="noopener noreferrer">네이버 상담 예약</a><a href="tel:032-721-3747">전화 상담</a></div></div></dialog><script>(function(){const d=document.getElementById('program-dialog');const close=d.querySelector('.program-close');const data={g1:{title:'예비 고1 · 입시 기초설계반',lead:'학생부종합전형을 포함한 수시 및 정시 전형 지원 초기 전략과 기초체력을 만드는 시작 과정입니다.',items:['학생부종합전형을 포함한 수시 지원 초기 전략','정시 전형 지원 초기 전략','기초체력 형성']},g2:{title:'고2 · 기록 상승 집중반',lead:'현재 기록을 살펴보고 종목별 기술 훈련과 피드백을 연결합니다.',items:['종목별 실기 기록 점검','기술 훈련과 움직임 피드백','목표 기록에 따른 훈련 방향 조정']},g3:{title:'고3·N수 · 입시 완성반',lead:'실기 준비와 지원 대학별 전형 검토를 함께 이어갑니다.',items:['지원 대학의 실기 종목 확인','실기 기록과 학업 현황 점검','모의 실기 및 지원 전략 상담']}};let previousOverflow='';document.querySelectorAll('.program-trigger').forEach(b=>b.addEventListener('click',()=>{const item=data[b.dataset.program];if(!item)return;document.getElementById('program-title').textContent=item.title;document.getElementById('program-lead').textContent=item.lead;const list=document.getElementById('program-items');list.replaceChildren(...item.items.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));previousOverflow=document.body.style.overflow;d.showModal();document.body.style.overflow='hidden';close.focus()}));close.addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{document.body.style.overflow=previousOverflow})})();</script><script>(function(){const images=[...document.querySelectorAll('.hero-gallery img')];if(images.length!==2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const photos=[1,2,3,4,5].map(n=>'./top_'+n+'.jpg');let next=2,slot=0;photos.slice(2).forEach(src=>{const preload=new Image();preload.src=src});window.setInterval(()=>{if(document.hidden)return;const image=images[slot],index=next,preload=new Image();preload.onload=()=>{image.classList.add('is-changing');window.setTimeout(()=>{image.onload=()=>image.classList.remove('is-changing');image.onerror=()=>image.classList.remove('is-changing');image.alt='인천송도센터 학원 사진 '+(index+1);image.src=photos[index]},360)};preload.src=photos[index];slot=(slot+1)%2;next=(next+1)%photos.length},4600)})();</script><script>(function(){const box=document.querySelector('#result .result-carousel');if(!box)return;const slides=[...box.querySelectorAll('.result-slide')],count=box.querySelector('.result-carousel-count');let current=0;function show(next){box.dataset.direction=next<current?'prev':'next';current=(next+slides.length)%slides.length;slides.forEach((s,i)=>{s.classList.toggle('is-active',i===current);s.setAttribute('aria-hidden',String(i!==current))});count.textContent=(current+1)+' / '+slides.length}box.querySelector('.result-prev').addEventListener('click',()=>show(current-1));box.querySelector('.result-next').addEventListener('click',()=>show(current+1));box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1))}})})();</script><script>(function(){if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const selectors=['.hero-grid > div:first-child','.hero-gallery','.quick-item','#about .intro-grid > div:first-child','#about .focus-banners','.program-head','.program-grid','.steps .eyebrow','.steps .section-title','.step','#result .eyebrow','#result .section-title','#result .result-grid','.consult-inner > div:first-child','.consult-actions','.footer-grid','.copyright'];const targets=[...document.querySelectorAll(selectors.join(','))];if(!targets.length)return;targets.forEach(el=>{if(el.matches('.quick-item,.step')){const index=Array.prototype.indexOf.call(el.parentElement.children,el);el.style.setProperty('--reveal-delay',((index%4)*80)+'ms')}el.classList.add('scroll-reveal')});document.documentElement.classList.add('scroll-animate');const observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('is-visible',entry.isIntersecting)),{threshold:.08,rootMargin:'0px 0px -30px 0px'});targets.forEach(el=>observer.observe(el))})();</script><script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">
 if(!wcs_add) var wcs_add = {};
