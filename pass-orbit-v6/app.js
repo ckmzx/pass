@@ -95,7 +95,8 @@ const buttons=labels.map((label,i)=>{
 })
 // Six face centers and eight vertices of a cube, normalized to the same radius.
 // Every location has the same nearest-neighbour angle, acos(1/sqrt(3)).
-const order=[1,9,0,4,8,13,11,2,7,12,10,3,6,5]
+const gridOrder=[8,10,2,1,3,5,4,7,6,9,0,13,12]
+const menuOrder=[...gridOrder,11]
 const axes=[[-.79078634,.60994101,.05127316],[-.58769153,-.73317767,-.34215374],[-.17110126,-.3007033,.93824404]]
 const anchors=[...axes,...axes.map(a=>a.map(x=>-x))]
 for(const a of [-1,1])for(const b of [-1,1])for(const c of [-1,1]){
@@ -132,6 +133,11 @@ function reset(){
  cruise=paused?0:1
 }
 reset()
+// Assign the grid sequence once, from the nearest initial slot to the farthest.
+const order=[]
+anchors.map((point,i)=>({i,z:project(point)[2]}))
+ .sort((a,b)=>b.z-a.z)
+ .forEach(({i},rank)=>{order[i]=menuOrder[rank]})
 let radius,small
 function measure(){
  const w=stage.clientWidth,h=stage.clientHeight
@@ -155,8 +161,7 @@ function place(){
 }
 measure();place()
 new ResizeObserver(()=>{if(!flat){measure();place()}}).observe(stage)
-const gridOrder=[8,10,2,1,3,5,4,7,6,9,0,13,12]
-for(const i of [...gridOrder,11])stage.append(buttons[i])
+for(const i of menuOrder)stage.append(buttons[i])
 function mode(on){
  const old=buttons.map(b=>b.getBoundingClientRect())
  stopMotion()
