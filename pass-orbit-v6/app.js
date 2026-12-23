@@ -78,7 +78,7 @@ let prev=0, vx=0, vy=0, dx=0, dy=0, cruise=0
 const SPEED=2*Math.PI/44000
 const contacts=new Map()
 let pinch=null
-const limitZoom=z=>Math.max(.68,Math.min(1.58,z))
+const limitZoom=z=>Math.max(.50,Math.min(1.58,z))
 const buttons=labels.map((label,i)=>{
  const el=document.createElement('button')
  el.className='node'
@@ -126,16 +126,13 @@ function reset(){
  cruise=paused?0:1
 }
 reset()
-let rx,ry,bw,bh,small
+let radius,small
 function measure(){
  const w=stage.clientWidth,h=stage.clientHeight
- bw=buttons[0].offsetWidth;bh=buttons[0].offsetHeight
  small=h<430?.84:1
- // Fit the outer cards at the starting zoom. Leave the corners for controls.
- const freeX=Math.max(60,(w-bw*.82*small)/2-4)
- const freeY=Math.max(55,(h-bh*.82*small)/2-(h<520?36:w<680?62:51))
- rx=Math.min(freeX,freeY*1.60,w*.415)
- ry=Math.min(freeY,freeX*1.78)
+ // A single screen-space radius keeps the sphere round through resize and zoom.
+ // Let the short edge crop the globe instead of squeezing its projection.
+ radius=Math.min(w,h)*(.66+.055*Math.min(1,Math.max(0,h/w-1)))
 }
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function place(){
@@ -144,7 +141,7 @@ function place(){
   const size=(.785+.225*z)*small
   const depth=smooth((.06-z)/.93)
   const style=b.style
-  style.transform='translate(-50%,-50%) translate3d('+x*rx*zoom+'px,'+y*ry*zoom+'px,0) scale('+size+')'
+  style.transform='translate(-50%,-50%) translate3d('+x*radius*zoom+'px,'+y*radius*zoom+'px,0) scale('+size+')'
   style.zIndex=100+Math.round(z*94)
   style.opacity=(1-.65*depth).toFixed(3)
   style.filter=depth<.025?'none':'blur('+(depth*2.5).toFixed(1)+'px)'
@@ -201,7 +198,7 @@ stage.onpointermove=e=>{
  const x=e.clientX-hold.x,y=e.clientY-hold.y,t=Math.max(4,e.timeStamp-hold.t)
  if(!moved&&Math.hypot(x,y)<5)return
  if(!moved){moved=true;stage.classList.add('dragging')}
- const ax=x/(rx*zoom),ay=y/(ry*zoom)
+ const ax=x/(radius*zoom),ay=y/(radius*zoom)
  rotate(ax,ay)
  const weight=1-Math.exp(-t/48)
  vx+=(ax/t-vx)*weight;vy+=(ay/t-vy)*weight
