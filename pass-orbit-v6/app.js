@@ -214,7 +214,7 @@ function mode(on){
  })
 }
 $('grid').onclick=()=>mode(true);$('orb').onclick=()=>mode(false);$('home').onclick=()=>{reset();mode(false)}
-function play(){let b=$('motion');b.setAttribute('aria-label',paused?'자동 회전 시작':'회전 멈춤');b.innerHTML=paused?'▶':'Ⅱ'}
+function play(){let b=$('motion');b.setAttribute('aria-label',paused?'자동 회전 시작':'회전 멈춤');b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+(paused?'<path d="M6 3.5 21 12 6 20.5Z"/>':'<rect x="5" y="3" width="5" height="18" rx="1.2"/><rect x="14" y="3" width="5" height="18" rx="1.2"/>')+'</svg>'}
 play()
 $('motion').onclick=()=>{paused=!paused;stopMotion();play()}
 function spacing(){
