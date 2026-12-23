@@ -76,6 +76,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let flat=false, paused=reduce, hold=null, moved=false
 let prev=0, vx=0, vy=0, dx=0, dy=0, cruise=0
 const SPEED=2*Math.PI/44000
+const contacts=new Map()
+let pinch=null
+const limitZoom=z=>Math.max(.68,Math.min(1.58,z))
 const buttons=labels.map((label,i)=>{
  const el=document.createElement('button')
  el.className='node'
@@ -95,13 +98,13 @@ for(const a of [-1,1])for(const b of [-1,1])for(const c of [-1,1]){
 // A single orientation controls the whole globe. No per-item displacements.
 let zoom=1, zoomTarget=1
 let orientation=[1,0,0,0]
-function rotate(x,y){
- const angle=Math.hypot(x,y)
+function rotate(x,y,roll=0){
+ const angle=Math.hypot(x,y,roll)
  if(!angle)return
  const half=angle*.5, k=Math.sin(half)/angle
- const w=Math.cos(half), u=-y*k,v=x*k
+ const w=Math.cos(half), u=-y*k,v=x*k,r=roll*k
  const [a,b,c,d]=orientation
- const q=[w*a-u*b-v*c,w*b+u*a+v*d,w*c+v*a-u*d,w*d+u*c-v*b]
+ const q=[w*a-u*b-v*c-r*d,w*b+u*a+v*d-r*c,w*c+v*a-u*d+r*b,w*d+u*c-v*b+r*a]
  const length=Math.hypot(...q)
  orientation=q.map(n=>n/length)
 }
@@ -111,6 +114,7 @@ function project([x,y,z]){
  return [x+a*l+c*n-d*m,y+a*m+d*l-b*n,z+a*n+b*m-c*l]
 }
 function stopMotion(){
+ contacts.clear();pinch=null
  hold=null;vx=vy=dx=dy=cruise=0
  stage.classList.remove('dragging')
 }
@@ -127,10 +131,11 @@ function measure(){
  const w=stage.clientWidth,h=stage.clientHeight
  bw=buttons[0].offsetWidth;bh=buttons[0].offsetHeight
  small=h<430?.84:1
- const freeX=Math.max(65,(w-bw*.88)/2-10)
- const freeY=Math.max(60,(h-bh*.87)/2-(h<520?46:64))
- rx=Math.min(freeX,freeY*1.24)
- ry=Math.min(freeY,freeX*1.48)
+ // Fit the outer cards at the starting zoom. Leave the corners for controls.
+ const freeX=Math.max(60,(w-bw*.82*small)/2-4)
+ const freeY=Math.max(55,(h-bh*.82*small)/2-(h<520?36:w<680?62:51))
+ rx=Math.min(freeX,freeY*1.60,w*.415)
+ ry=Math.min(freeY,freeX*1.78)
 }
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function place(){
@@ -165,26 +170,51 @@ $('grid').onclick=()=>mode(true);$('orb').onclick=()=>mode(false);$('home').oncl
 function play(){let b=$('motion');b.setAttribute('aria-label',paused?'자동 회전 시작':'회전 멈춤');b.innerHTML=paused?'▶':'Ⅱ'}
 play()
 $('motion').onclick=()=>{paused=!paused;stopMotion();play()}
+function spacing(){
+ const [p,q]=contacts.values()
+ return Math.max(8,Math.hypot(p.x-q.x,p.y-q.y))
+}
 stage.onpointerdown=e=>{
- if(flat||hold||!e.isPrimary||e.button!==0)return
- stopMotion();moved=false
- hold={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}
+ if(flat||modal.open||e.button!==0||contacts.size>=2)return
+ if(hold&&(hold.type!=='touch'||e.pointerType!=='touch'))return
+ const point={id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY,t:e.timeStamp}
+ if(!hold){
+  stopMotion();moved=false;hold=point
+ }
+ contacts.set(e.pointerId,point)
  e.target.closest('button,main').setPointerCapture(e.pointerId)
+ if(contacts.size===2){
+  moved=true;vx=vy=0
+  stage.classList.add('dragging')
+  pinch={distance:spacing(),zoom}
+  zoomTarget=zoom
+ }
 }
 stage.onpointermove=e=>{
- if(!hold||hold.id!==e.pointerId)return
+ const point=contacts.get(e.pointerId)
+ if(!point)return
+ if(pinch){
+  point.x=e.clientX;point.y=e.clientY
+  zoomTarget=limitZoom(pinch.zoom*spacing()/pinch.distance)
+  return
+ }
  const x=e.clientX-hold.x,y=e.clientY-hold.y,t=Math.max(4,e.timeStamp-hold.t)
  if(!moved&&Math.hypot(x,y)<5)return
  if(!moved){moved=true;stage.classList.add('dragging')}
  const ax=x/(rx*zoom),ay=y/(ry*zoom)
- // Tracking is direct. Velocity affects only the coast after release.
  rotate(ax,ay)
  const weight=1-Math.exp(-t/48)
  vx+=(ax/t-vx)*weight;vy+=(ay/t-vy)*weight
- hold={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}
+ point.x=e.clientX;point.y=e.clientY;point.t=e.timeStamp
 }
 function release(e){
- if(!hold||hold.id!==e.pointerId)return
+ if(!contacts.delete(e.pointerId))return
+ if(e.type!=='pointerup')moved=true
+ if(pinch){
+  // Rebase on the remaining finger without inheriting any pinch velocity.
+  pinch=null;hold=contacts.values().next().value;hold.t=e.timeStamp
+  return
+ }
  const lag=Math.max(0,e.timeStamp-hold.t)
  const damp=(paused||reduce||e.type!=='pointerup'||!moved)?0:Math.exp(-lag/42)
  const factor=damp/Math.max(1,Math.hypot(vx,vy)/.00155)
@@ -200,7 +230,7 @@ stage.addEventListener('wheel',e=>{
  if(hold)return
  const pixels=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?450:1)
  const step=Math.max(-.44,Math.min(.44,pixels*.00132))
- zoomTarget=Math.max(.68,Math.min(1.58,zoomTarget*Math.exp(-step)))
+ zoomTarget=limitZoom(zoomTarget*Math.exp(-step))
 },{passive:false})
 onkeydown=e=>{
  if(viewer.open)return
@@ -211,21 +241,23 @@ onkeydown=e=>{
 function advance(dt){
  const f=1-Math.exp(-dt/85),decay=Math.exp(-dt/208)
  const coast=208*(1-decay)
- let ax=dx*f+vx*coast,ay=dy*f+vy*coast
+ let ax=dx*f+vx*coast,ay=dy*f+vy*coast,roll=0
  dx*=1-f;dy*=1-f;vx*=decay;vy*=decay
  if(!paused){
   const tau=460,delta=(1-cruise)*(1-Math.exp(-dt/tau))
-  ax+=SPEED*(dt-tau*delta)
+  // Tilt a single axis in depth: the left edge descends and the right rises.
+  const step=SPEED*(dt-tau*delta)/Math.hypot(1,.30,.54)
+  ax+=step;ay+=.30*step;roll=-.54*step
   cruise+=delta
  }
- rotate(ax,ay)
+ rotate(ax,ay,roll)
 }
 function tick(t){
  requestAnimationFrame(tick)
  const dt=Math.max(0,Math.min(48,t-prev));prev=t
  if(flat||modal.open)return
  if(!hold)advance(dt)
- zoom+=(zoomTarget-zoom)*(reduce?1:1-Math.exp(-dt/128))
+ zoom+=(zoomTarget-zoom)*(reduce?1:1-Math.exp(-dt/(pinch?28:128)))
  if(Math.abs(zoomTarget-zoom)<.0001)zoom=zoomTarget
  place()
 }
