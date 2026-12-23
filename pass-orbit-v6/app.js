@@ -322,6 +322,19 @@ window.addEventListener('hashchange',route)
 route()
 const recruit=$('recruit')
 recruit.textContent=isWinter?'겨울방학 신규 원생 모집':'신규 원생 모집'
+if(isWinter){
+ const flake=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ flake.setAttribute('aria-hidden','true')
+ flake.setAttribute('viewBox','-12 -12 24 24')
+ for(let angle=0;angle<360;angle+=60){
+  const arm=document.createElementNS(flake.namespaceURI,'path')
+  arm.setAttribute('d','M0 0V-11M-3 -8L0 -5L3 -8')
+  arm.setAttribute('transform','rotate('+angle+')')
+  flake.append(arm)
+ }
+ recruit.prepend(flake)
+ recruit.append(flake.cloneNode(true))
+}
 recruit.onclick=()=>{passEvent('RecruitOpen');show(12)}
 function prime(){
  if(!modal.open&&!navigator.connection?.saveData){

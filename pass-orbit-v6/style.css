@@ -91,13 +91,13 @@ dialog.out::backdrop{animation:clear .15s both}
 }
 @media(max-width:780px),(pointer:coarse){#modal.tour::backdrop{backdrop-filter:none;background:#18386d77}}
 
-#recruit{position:absolute;left:50%;transform:translateX(-50%);background:#f5faffeb;border:1px solid #fff;color:#154582;font-weight:750;box-shadow:0 4px 18px #23559a25;white-space:nowrap;backdrop-filter:blur(10px)}
-#recruit:hover{background:white;transform:translate(-50%,-2px)}
+#recruit{position:absolute;left:50%;transform:translateX(-50%);border:0;color:#154582;white-space:nowrap;backdrop-filter:blur(10px)}
+#recruit:hover{transform:translate(-50%,-2px)}
 #modal.offer .bar{background:#edf6ff;border:0;padding:8px 12px 6px 22px}
 #modal.offer .bar h1{font-size:14px;color:#315989}
 #modal.offer #close{background:#fff;color:#12376c}
 #modal.offer section{border:1px solid #fff}
-#recruit{width:clamp(280px,26vw,364px);height:54px;font-size:clamp(18px,1.5vw,22px);font-weight:800;letter-spacing:-.04em;background:linear-gradient(115deg,#fff,#e3f2ff 55%,#fff);box-shadow:0 7px 24px #17457935,inset 0 0 0 2px #fff9}
+#recruit{width:clamp(280px,26vw,364px);height:54px;font-size:clamp(18px,1.5vw,22px);font-weight:800;letter-spacing:-.04em;box-shadow:0 6px 22px #17457925}
 @media(max-width:760px){
  #recruit{top:50px;width:min(76vw,306px);height:46px;font-size:17px}
  #stage.flat{top:calc(max(20px,env(safe-area-inset-top)) + 110px)}
@@ -111,7 +111,9 @@ dialog.out::backdrop{animation:clear .15s both}
  #stage.flat{top:97px}
 }
 
-#recruit{overflow:hidden;isolation:isolate;background:linear-gradient(112deg,#f8fcff,#cee6ff 54%,#f8fcff)}
+#recruit{overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:.55em;padding:0 6px;background:linear-gradient(115deg,#ffffffde,#eaf5ffd6 42%,#cee6ffcc)}
+#recruit svg{width:1.04em;height:1.04em;flex:none;stroke:#3879ba;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
+@media(max-width:350px),(max-height:520px){#recruit{font-size:15px;gap:.35em}}
 @media(prefers-reduced-motion:no-preference){
  #recruit::before{content:"";position:absolute;inset:-60% auto -60% -48%;width:38%;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffff75 30%,white 50%,#ffffff75 70%,transparent);animation:recruitLight 4.8s ease-in-out infinite}
  @keyframes recruitLight{0%{transform:translateX(0) skewX(-22deg)}32%,100%{transform:translateX(420%) skewX(-22deg)}}
