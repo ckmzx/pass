@@ -1,3 +1,37 @@
+const pendingEvents=[]
+function flushPassEvents(){
+ if(typeof window.wcs?.event!=='function')return
+ while(pendingEvents.length){
+  const name=pendingEvents.shift()
+  try{window.wcs.event('PassSongdo',name)}catch{}
+ }
+}
+function passEvent(name){
+ if(!window.wcs_add?.wa)return
+ if(pendingEvents.length<60)pendingEvents.push(name)
+ flushPassEvents()
+}
+function passLink(e){
+ const a=e.target.closest('a[href]')
+ if(!a)return
+ if(a.protocol==='tel:')passEvent('PhoneClick')
+ else if(a.hostname==='naver.me'&&a.pathname==='/5ZJnyauB')passEvent('NaverBooking')
+ else if(['instagram.com','www.instagram.com'].includes(a.hostname))passEvent('InstagramClick')
+ else if(a.pathname.endsWith('/honors.html'))passEvent('HonorsClick')
+}
+document.addEventListener('click',passLink,true)
+const winter=new Date(Date.now()+32400000).getUTCMonth()
+const isWinter=winter===11||winter<2
+const offerCSS=`
+#sheet #enroll{max-height:none;background:#f9fbff}
+#enroll .offer-head{background:linear-gradient(125deg,#edf6ff,#bddaff);color:#102f60;padding:18px 22px 22px}
+#enroll .offer-head small{color:#265997}
+#enroll h2{letter-spacing:-.05em;color:#12376c}
+#enroll li{padding:11px 2px}
+#enroll li b{color:#174a93}
+#enroll .offer-actions a:first-child{background:#175cc8;color:white}
+#enroll .offer-actions a:last-child{background:#e1edff;color:#113f83}
+`
 const $=id=>document.getElementById(id),stage=$('stage'),modal=$('modal'),content=$('content'),viewer=$('viewer')
 const labels=['명예의 전당','시설 안내','프로그램','합격 관리','오시는 길','상담 신청','재원생 메뉴','온라인 관리','센터 소개','협력 업체','인사말','자주 묻는 질문','모집 안내','소셜 미디어']
 let stack=[]
@@ -16,8 +50,8 @@ function prepare(i){
  const init=stable?sharedJS.replace('if(window.frameElement){','if(window.frameElement && !sheet.querySelector(".pass-tour")){'):sharedJS
  const template=stable?html.replace('let playing=!reduced.matches','let playing=false').replace('loading="lazy"','loading="eager"'):html
  const tourCSS=stable?'#sheet .pass-tour a img{animation:none!important}':''
- frame.srcdoc=template.replace('<!--STYLE-->',()=>'<style>'+panelStyles[theme]+'\n'+sharedCSS+tourCSS+'</style>')
-   .replace('<!--INIT-->',()=>'<script>'+init+'</script>')
+ frame.srcdoc=template.replace('<!--STYLE-->',()=>'<style>'+panelStyles[theme]+'\n'+sharedCSS+tourCSS+(i===12?offerCSS:'')+'</style>')
+   .replace('<!--INIT-->',()=>'<script>document.addEventListener("click",parent.passLink,true);\n'+init+'</script>')
  content.append(frame)
  recent.set(i,frame)
  while(recent.size>4){
@@ -36,6 +70,7 @@ function show(i,back=false){
  modal.style.setProperty('--panel-width',width+'px')
  $('title').textContent=labels[i]||'사업자 정보'
  $('return').hidden=stack.length<2
+ modal.classList.toggle('offer',i===12)
  modal.classList.toggle('tour',i===1)
  const active=prepare(i)
  recent.delete(i);recent.set(i,active)
@@ -89,7 +124,7 @@ const buttons=labels.map((label,i)=>{
  const el=document.createElement('button')
  el.className='node'
  el.innerHTML='<span class="face"><img draggable="false" alt="" src="'+icons[i]+'">'+label+'</span>'
- el.onclick=e=>{if(flat||!moved||!e.detail)show(i)}
+ el.onclick=e=>{if(flat||!moved||!e.detail){if(i===0)passEvent("HonorsClick");if(i===12)passEvent("RecruitOpen");show(i)}}
  stage.append(el)
  return el
 })
@@ -285,6 +320,18 @@ function route(){
 }
 window.addEventListener('hashchange',route)
 route()
+const recruit=$('recruit')
+recruit.textContent=isWinter?'❄ 겨울방학 모집 혜택':'신규 원생 모집'
+recruit.onclick=()=>{passEvent('RecruitOpen');show(12)}
+if(isWinter&&!location.hash){
+ const key='pass-winter-'+(new Date(Date.now()+32400000).getUTCFullYear()-(winter<2?1:0))
+ let seen=false
+ try{seen=sessionStorage.getItem(key)==='1'}catch{}
+ if(!seen){
+  show(12)
+  try{sessionStorage.setItem(key,'1')}catch{}
+ }
+}
 function prime(){
  if(!modal.open&&!navigator.connection?.saveData){
   for(const id of [0,2,5])prepare(id)
