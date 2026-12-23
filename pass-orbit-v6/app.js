@@ -24,10 +24,10 @@ const winter=new Date(Date.now()+32400000).getUTCMonth()
 const isWinter=winter===11||winter<2
 const offerCSS=`
 #sheet #enroll{max-height:none;background:#f9fbff}
-#enroll .offer-head{background:linear-gradient(125deg,#edf6ff,#bddaff);color:#102f60;padding:18px 22px 22px}
+#enroll .offer-head{background:linear-gradient(125deg,#edf6ff,#bddaff);color:#102f60;padding:14px 20px 17px}
 #enroll .offer-head small{color:#265997}
 #enroll h2{letter-spacing:-.05em;color:#12376c}
-#enroll li{padding:11px 2px}
+#enroll li{padding:9px 2px}
 #enroll li b{color:#174a93}
 #enroll .offer-actions a:first-child{background:#175cc8;color:white}
 #enroll .offer-actions a:last-child{background:#e1edff;color:#113f83}
@@ -66,7 +66,7 @@ function show(i,back=false){
  stopMotion()
  if(!modal.open)stack=[]
  if(!back)stack.push(i)
- const width=[1220,1160,1160,1160,920,1100,1100,1160,1220,1200,1150,1050,460,980,960][i]
+ const width=[1220,1160,1160,1160,920,1100,1100,1160,1220,1200,1150,1050,424,980,960][i]
  modal.style.setProperty('--panel-width',width+'px')
  $('title').textContent=labels[i]||'사업자 정보'
  $('return').hidden=stack.length<2
@@ -321,17 +321,8 @@ function route(){
 window.addEventListener('hashchange',route)
 route()
 const recruit=$('recruit')
-recruit.textContent=isWinter?'❄ 겨울방학 모집 혜택':'신규 원생 모집'
+recruit.textContent=isWinter?'겨울방학 신규 원생 모집':'신규 원생 모집'
 recruit.onclick=()=>{passEvent('RecruitOpen');show(12)}
-if(isWinter&&!location.hash){
- const key='pass-winter-'+(new Date(Date.now()+32400000).getUTCFullYear()-(winter<2?1:0))
- let seen=false
- try{seen=sessionStorage.getItem(key)==='1'}catch{}
- if(!seen){
-  show(12)
-  try{sessionStorage.setItem(key,'1')}catch{}
- }
-}
 function prime(){
  if(!modal.open&&!navigator.connection?.saveData){
   for(const id of [0,2,5])prepare(id)

@@ -97,9 +97,9 @@ dialog.out::backdrop{animation:clear .15s both}
 #modal.offer .bar h1{font-size:14px;color:#315989}
 #modal.offer #close{background:#fff;color:#12376c}
 #modal.offer section{border:1px solid #fff}
-#recruit{width:clamp(300px,29vw,410px);height:60px;font-size:clamp(20px,1.65vw,24px);font-weight:800;letter-spacing:-.04em;background:linear-gradient(115deg,#fff,#e3f2ff 55%,#fff);box-shadow:0 7px 24px #17457935,inset 0 0 0 2px #fff9}
+#recruit{width:clamp(280px,26vw,364px);height:54px;font-size:clamp(18px,1.5vw,22px);font-weight:800;letter-spacing:-.04em;background:linear-gradient(115deg,#fff,#e3f2ff 55%,#fff);box-shadow:0 7px 24px #17457935,inset 0 0 0 2px #fff9}
 @media(max-width:760px){
- #recruit{top:50px;width:min(82vw,340px);height:52px;font-size:18px}
+ #recruit{top:50px;width:min(76vw,306px);height:46px;font-size:17px}
  #stage.flat{top:calc(max(20px,env(safe-area-inset-top)) + 110px)}
 }
 @media(max-height:520px){
@@ -110,3 +110,10 @@ dialog.out::backdrop{animation:clear .15s both}
  #recruit{top:44px;width:min(78vw,270px)}
  #stage.flat{top:97px}
 }
+
+#recruit{overflow:hidden;isolation:isolate;background:linear-gradient(112deg,#f8fcff,#cee6ff 54%,#f8fcff)}
+@media(prefers-reduced-motion:no-preference){
+ #recruit::before{content:"";position:absolute;inset:-60% auto -60% -48%;width:38%;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffff75 30%,white 50%,#ffffff75 70%,transparent);animation:recruitLight 4.8s ease-in-out infinite}
+ @keyframes recruitLight{0%{transform:translateX(0) skewX(-22deg)}32%,100%{transform:translateX(420%) skewX(-22deg)}}
+}
+@media(max-width:760px){#modal.offer section{width:min(91vw,424px)}}
