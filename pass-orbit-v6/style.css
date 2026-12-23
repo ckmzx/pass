@@ -119,3 +119,13 @@ dialog.out::backdrop{animation:clear .15s both}
  @keyframes recruitLight{0%{transform:translateX(0) skewX(-22deg)}32%,100%{transform:translateX(420%) skewX(-22deg)}}
 }
 @media(max-width:760px){#modal.offer section{width:min(91vw,424px)}}
+
+#lap-prize{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:500;overflow:hidden;animation:lapReveal 4.5s both}
+#lap-prize i{position:absolute;width:7px;height:12px;border-radius:2px}
+.lap-card{display:grid;justify-items:center;padding:0 28px 26px;border-radius:28px;background:linear-gradient(145deg,#fff,#e0efff);color:#103566;box-shadow:0 22px 68px #10356655;max-width:94vw;text-align:center}
+.lap-card svg{width:min(126px,30vh);margin:-40px auto 10px;filter:drop-shadow(0 6px 5px #96520029)}
+.lap-card small{font:bold 11px system-ui;letter-spacing:.18em;color:#3366b2}
+.lap-card strong{font-size:25px;margin:5px 0}
+.lap-card span{font-size:15px}
+@keyframes lapReveal{0%{opacity:0;transform:scale(.4)}9%{opacity:1;transform:scale(1.06)}14%,88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-16px)}}
+@media(prefers-reduced-motion:reduce){#lap-prize{animation:none!important}}
