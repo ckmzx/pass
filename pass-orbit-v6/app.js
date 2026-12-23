@@ -11,8 +11,13 @@ function prepare(i){
  frame.title=labels[i]||'사업자 정보'
  frame.hidden=true
  frame.style.height='min(62dvh,520px)'
- frame.srcdoc=html.replace('<!--STYLE-->',()=>'<style>'+panelStyles[theme]+'\n'+sharedCSS+'</style>')
-   .replace('<!--INIT-->',()=>'<script>'+sharedJS+'</script>')
+ const stable=i===1&&matchMedia('(max-width:780px), (pointer:coarse)').matches
+ if(stable)frame.style.height='min(90svh - 59px, 630px)'
+ const init=stable?sharedJS.replace('if(window.frameElement){','if(window.frameElement && !sheet.querySelector(".pass-tour")){'):sharedJS
+ const template=stable?html.replace('let playing=!reduced.matches','let playing=false').replace('loading="lazy"','loading="eager"'):html
+ const tourCSS=stable?'#sheet .pass-tour a img{animation:none!important}':''
+ frame.srcdoc=template.replace('<!--STYLE-->',()=>'<style>'+panelStyles[theme]+'\n'+sharedCSS+tourCSS+'</style>')
+   .replace('<!--INIT-->',()=>'<script>'+init+'</script>')
  content.append(frame)
  recent.set(i,frame)
  while(recent.size>4){
@@ -31,6 +36,7 @@ function show(i,back=false){
  modal.style.setProperty('--panel-width',width+'px')
  $('title').textContent=labels[i]||'사업자 정보'
  $('return').hidden=stack.length<2
+ modal.classList.toggle('tour',i===1)
  const active=prepare(i)
  recent.delete(i);recent.set(i,active)
  for(const frame of recent.values())frame.hidden=frame!==active
@@ -149,9 +155,12 @@ function place(){
 }
 measure();place()
 new ResizeObserver(()=>{if(!flat){measure();place()}}).observe(stage)
+const gridOrder=[8,10,2,1,3,5,4,7,6,9,0,13,12]
+for(const i of [...gridOrder,11])stage.append(buttons[i])
 function mode(on){
  const old=buttons.map(b=>b.getBoundingClientRect())
  stopMotion()
+ buttons[11].hidden=on
  flat=on;stage.classList.toggle('flat',on);stage.scrollTop=0
  $('grid').setAttribute('aria-pressed',flat);$('orb').setAttribute('aria-pressed',!flat)
  $('motion').style.visibility=on?'hidden':'visible';$('hint').style.opacity=on?0:1
@@ -159,6 +168,7 @@ function mode(on){
  if(flat)buttons.forEach(b=>b.removeAttribute('style'))
  else {measure();place()}
  if(!reduce)buttons.forEach((b,i)=>{
+  if(i===11)return
   const a=old[i],r=b.getBoundingClientRect()
   b.animate([{translate:(a.x-r.x)+'px '+(a.y-r.y)+'px'},{translate:'0 0'}],{duration:450,easing:'cubic-bezier(.18,.75,.27,1)'})
  })
@@ -277,3 +287,16 @@ function prime(){
 }
 if('requestIdleCallback' in window)requestIdleCallback(prime,{timeout:1600})
 else setTimeout(prime,700)
+
+const dock=$('pass-dock'), toggle=$('pd-toggle'), links=$('pd-links')
+function quick(open){
+ links.hidden=!open
+ toggle.setAttribute('aria-expanded',String(open))
+ toggle.setAttribute('aria-label',open?'빠른 메뉴 닫기':'빠른 메뉴 열기')
+}
+toggle.onclick=()=>quick(links.hidden)
+$('pd-top').onclick=()=>{if(flat)stage.scrollTo({top:0,behavior:reduce?'instant':'smooth'});else reset()}
+$('pd-faq').onclick=e=>{e.preventDefault();show(11)}
+document.addEventListener('click',e=>{if(!toggle.contains(e.target))quick(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.hidden){quick(false);toggle.focus()}})
+dock.addEventListener('focusout',e=>{if(e.relatedTarget&&!dock.contains(e.relatedTarget))quick(false)})
