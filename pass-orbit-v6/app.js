@@ -351,7 +351,6 @@ function quick(open){
  toggle.setAttribute('aria-label',open?'빠른 메뉴 닫기':'빠른 메뉴 열기')
 }
 toggle.onclick=()=>quick(links.hidden)
-$('pd-top').onclick=()=>{if(flat)stage.scrollTo({top:0,behavior:reduce?'instant':'smooth'});else reset()}
 $('pd-faq').onclick=e=>{e.preventDefault();show(11)}
 document.addEventListener('click',e=>{if(!toggle.contains(e.target))quick(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.hidden){quick(false);toggle.focus()}})
