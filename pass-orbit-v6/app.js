@@ -268,7 +268,7 @@ function spacing(){
 }
 // Manual arc length only. Automatic rotation, inertia and pinching never count.
 let manualArc=0
-const medalArc=40*Math.PI
+const medalLaps=10,medalArc=2*Math.PI*medalLaps
 function countDrag(x,y){
  manualArc+=Math.hypot(x,y)
  if(manualArc+1e-9<medalArc)return
@@ -287,9 +287,9 @@ function celebrate(){
  <path stroke="#f0f7ff" stroke-width="5" d="M34 3l23 44M94 3L71 47"/>
  <circle cx="64" cy="90" r="49" fill="#bc6d11"/><circle cx="64" cy="86" r="49" fill="url(#lapGold)" stroke="#fff3ad" stroke-width="2"/>
  <circle cx="64" cy="86" r="41" stroke="#bd771b" stroke-width="2" fill="none"/>
- <text x="64" y="98" text-anchor="middle" font-size="40" font-weight="900" fill="#844006">20</text>
+ <text x="64" y="98" text-anchor="middle" font-size="40" font-weight="900" fill="#844006">${medalLaps}</text>
  <path fill="white" d="M99 29l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/></svg>
- <small>PASS SONGDO</small><strong>지구 20바퀴 완주!</strong><span>오늘 손가락 훈련은 여기까지.</span></div>`
+ <small>PASS SONGDO</small><strong>지구 ${medalLaps}바퀴 완주!</strong><span>오늘 손가락 훈련은 여기까지.</span></div>`
  document.body.append(prize)
  if(!reduce){
   for(let i=0;i<40;i++){
