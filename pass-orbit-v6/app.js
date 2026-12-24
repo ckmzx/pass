@@ -1,3 +1,29 @@
+const pageInfo={"8":["/about/","인천 송도 체대입시 센터 소개 | 패스체대입시 인천송도센터","인천 연수구 패스체대입시 인천송도센터의 실내 훈련 환경과 학생별 실기 진단, 수시·정시 지원 상담을 소개합니다."],"2":["/program/","체대입시 학년별 수업과 전형 준비 | 패스체대입시 인천송도센터","예비 고1 기초설계반부터 고2 기록 상승 집중반, 고3·N수 입시 완성반까지 인천송도센터의 학년별 훈련과 상담 내용을 확인하세요."],"1":["/facilities/","인천 연수구 600평 대체육관과 실내 훈련 시설 | 패스체대입시 인천송도센터","패스체대입시 인천송도센터의 600평 대체육관, 실내 코트, 헬스장과 실기 훈련 공간을 사진으로 둘러보세요."],"3":["/process/","체대입시 실기 기록 관리와 수시·정시 컨설팅 | 패스체대입시 인천송도센터","기초체력 진단, 월별 목표 설정, AI 영상 분석과 대학별 배점 비교를 통해 지원 전략을 세우는 과정을 안내합니다."],"5":["/consult/","인천 송도 체대입시 상담 예약 | 패스체대입시 인천송도센터","체대입시 수시·정시, 학생부종합전형, 체대편입 및 사관학교 실기 상담을 네이버 예약이나 전화로 신청하세요."],"4":["/location/","인천 연수구 체대입시 학원 위치와 길찾기 | 패스체대입시 인천송도센터","인천광역시 연수구 새말로 27 동남스포피아 3층에 있는 패스체대입시 인천송도센터의 입구 사진과 네이버 지도 길찾기를 확인하세요."],"11":["/faq/","체대입시 시작 시기와 상담 준비 FAQ | 패스체대입시 인천송도센터","체대입시를 처음 시작하는 학생과 학부모를 위한 실기 수업, 학생부종합전형 면접, 편입 상담과 방문 준비 안내입니다."],"12":["/recruit/","인천송도센터 신규 원생 모집과 등록 상담 | 패스체대입시 인천송도센터","패스체대입시 인천송도센터 신규 등록 상담 방법과 개인별 입시 컨설팅, AI 실기 영상 분석 및 계절별 혜택을 안내합니다."]}
+const guides={"8":"<aside class=\"pass-guide\"><h2>송도에서 체대입시를 시작한다면</h2><p>첫 상담에서는 희망 학과와 현재 성적을 먼저 살펴봅니다. 실기 기록이 있는 학생은 대학별 배점표와 비교해 어떤 종목의 점수를 더 올릴 수 있을지 확인합니다. 아직 측정 기록이 없다면 기초체력과 운동 경험부터 이야기해 주세요.</p><nav><a href=\"/program/\">프로그램</a><a href=\"/facilities/\">시설 안내</a><a href=\"/consult/\">상담 신청</a></nav></aside>","2":"<aside class=\"pass-guide\"><h2>내게 맞는 수업 고르기</h2><p>예비 고1은 기초체력을 기르면서 학생부와 수능 준비 방향을 잡습니다. 고2는 정기 측정으로 종목별 기록 변화를 확인합니다. 고3과 N수생은 목표 대학의 배점과 실기 순서에 맞춰 모의 실기를 진행합니다. 체대편입과 사관학교 실기 준비는 상담 예약 시 지원 학교를 알려주세요.</p><nav><a href=\"/process/\">합격 관리</a><a href=\"/faq/\">자주 묻는 질문</a><a href=\"/consult/\">상담 신청</a></nav></aside>","1":"<aside class=\"pass-guide\"><h2>한 장소에서 기록 측정과 체력 훈련까지</h2><p>인천 연수구 새말로 27 동남스포피아 3층에 600평 대체육관과 헬스장이 있습니다. 실기 전 종목을 실내에서 훈련해 수업 도중 다른 체육관으로 이동할 필요가 없습니다. 남녀 샤워실과 학생 휴게공간도 마련돼 있습니다.</p><nav><a href=\"/location/\">오시는 길</a><a href=\"/program/\">프로그램</a></nav></aside>","3":"<aside class=\"pass-guide\"><h2>기록을 지원 전략에 반영하는 방법</h2><p>같은 실기 기록이라도 대학별 배점에 따라 얻는 점수가 다릅니다. 목표 대학의 다음 배점 구간까지 필요한 기록을 확인하고 월별 훈련 목표를 정합니다. 정기 테스트와 영상 분석 결과를 성적 변화와 함께 검토해 수시·정시 지원 계획을 조정합니다.</p><nav><a href=\"/program/\">프로그램</a><a href=\"/consult/\">상담 신청</a></nav></aside>","5":"<aside class=\"pass-guide\"><h2>예약할 때 알려주시면 좋은 내용</h2><p>학년과 희망 대학, 준비 중인 전형을 알려주세요. 최근 모의고사 성적과 종목별 기록이 있으면 상담에 활용할 수 있습니다. 체대편입이나 사관학교를 준비한다면 네이버 예약에서 해당 상담 항목을 선택해 주세요. 전화 문의는 032-721-3747로 받습니다.</p><nav><a href=\"/location/\">오시는 길</a><a href=\"/faq/\">자주 묻는 질문</a></nav></aside>","4":"<aside class=\"pass-guide\"><h2>송도·연수동·동춘동에서 찾아오실 때</h2><p>목적지는 인천광역시 연수구 새말로 27 동남스포피아입니다. 네이버 지도에서 집이나 학교를 출발지로 지정해 경로를 확인하세요. 건물 3층으로 올라오신 뒤 센터 입구를 찾기 어려우시면 032-721-3747로 전화해 주세요.</p><nav><a href=\"/facilities/\">시설 안내</a><a href=\"/consult/\">상담 신청</a></nav></aside>","11":"<aside class=\"pass-guide\"><h2>실기 경험이 없어도 상담할 수 있나요?</h2><p>네. 실기 기록이 아직 없는 학생도 상담할 수 있습니다. 학년과 운동 경험, 관심 있는 학과를 알려주시면 기초체력 훈련부터 준비할지, 종목별 측정부터 시작할지 함께 정합니다. 학생부종합전형을 고려한다면 학교 활동과 면접 준비도 함께 상담할 수 있습니다.</p><nav><a href=\"/program/\">프로그램</a><a href=\"/consult/\">상담 신청</a></nav></aside>","12":"<aside class=\"pass-guide\"><h2>신규 등록 상담 안내</h2><p>훈련을 시작하려는 시기와 학년, 희망 전형을 알려주세요. 개인별 입시 컨설팅과 AI 실기 영상 분석을 어떻게 활용하는지 안내드립니다. 겨울방학 등록 시 제공 물품과 원비 혜택의 적용 기간은 등록 전에 상담으로 확인해 주세요.</p><nav><a href=\"/program/\">프로그램</a><a href=\"/consult/\">상담 신청</a></nav></aside>"}
+const rootMeta=["/","패스체대입시 | 인천·송도 체대입시 전문","패스체대입시 인천송도센터. 600평 대체육관에서 이동 수업 없이 실기 전 종목을 훈련하며, 체대입시 수시·정시, 체대편입, 사관학교 실기와 학생부종합전형 컨설팅을 진행합니다."]
+const pageByPath=new Map(Object.entries(pageInfo).map(([i,[path]])=>[path,+i]))
+const landing=new URL(location.href)
+let restoring=false,closingTimer
+function meta(i){
+ const [path,title,description]=pageInfo[i]||rootMeta
+ document.title=title
+ document.querySelector('meta[name="description"]').content=description
+ document.querySelector('link[rel="canonical"]').href=path
+}
+function syncPage(i){
+ meta(i)
+ if(restoring)return
+ const path=pageInfo[i]?.[0]||'/'
+ const method=!modal.open&&location.pathname==='/'&&!location.hash?'pushState':'replaceState'
+ history[method]({passPanel:i,fromHome:method==='pushState'||!!history.state?.fromHome},'',path+landing.search)
+}
+function guideLink(e){
+ const a=e.target.closest('.pass-guide a')
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ const i=pageByPath.get(a.pathname)
+ if(i!==undefined){e.preventDefault();show(i)}
+}
+const guideStyle='.pass-guide{display:block;background:#eff5ff;color:#18345b;padding:24px clamp(20px,5vw,52px);font:16px/1.7 system-ui;word-break:keep-all}.pass-guide h2{font-size:20px;color:#12376c;margin:0 0 10px}.pass-guide p{color:#29466d;margin:0}.pass-guide nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.pass-guide a{font-weight:700;color:#164fa3;text-decoration:underline}'
 const pendingEvents=[]
 function flushPassEvents(){
  if(typeof window.wcs?.event!=='function')return
@@ -50,8 +76,12 @@ function prepare(i){
  const init=stable?sharedJS.replace('if(window.frameElement){','if(window.frameElement && !sheet.querySelector(".pass-tour")){'):sharedJS
  const template=stable?html.replace('let playing=!reduced.matches','let playing=false').replace('loading="lazy"','loading="eager"'):html
  const tourCSS=stable?'#sheet .pass-tour a img{animation:none!important}':''
- frame.srcdoc=template.replace('<!--STYLE-->',()=>'<style>'+panelStyles[theme]+'\n'+sharedCSS+tourCSS+(i===12?offerCSS:'')+'</style>')
-   .replace('<!--INIT-->',()=>'<script>document.addEventListener("click",parent.passLink,true);\n'+init+'</script>')
+ const page=template.replace('<head>','<head><base href="/">')
+   .replace('인천송도센터 학원 사진 1','인천송도센터 600평 대체육관 전경')
+   .replace('인천송도센터 학원 사진 2','인천송도센터 실내 훈련 코트')
+   .replace('</div><!--INIT-->',()=> (guides[i]||'')+'</div><!--INIT-->')
+ frame.srcdoc=page.replace('<!--STYLE-->',()=>'<style>'+panelStyles[theme]+'\n'+sharedCSS+tourCSS+guideStyle+(i===12?offerCSS:'')+'</style>')
+   .replace('<!--INIT-->',()=>'<script>document.addEventListener("click",parent.passLink,true);document.addEventListener("click",parent.guideLink);\n'+init+'</script>')
  content.append(frame)
  recent.set(i,frame)
  while(recent.size>4){
@@ -63,6 +93,9 @@ function prepare(i){
  return frame
 }
 function show(i,back=false){
+ clearTimeout(closingTimer)
+ modal.classList.remove('out')
+ syncPage(i)
  stopMotion()
  if(!modal.open)stack=[]
  if(!back)stack.push(i)
@@ -97,15 +130,20 @@ function zoomPhoto(src,alt){
 }
 function dismiss(){
  if(modal.classList.contains('out'))return
+ if(!restoring){
+  if(history.state?.fromHome){history.back();return}
+  history.replaceState(null,'','/'+landing.search)
+ }
+ meta(null)
  modal.classList.add('out')
- setTimeout(()=>{modal.close()
+ closingTimer=setTimeout(()=>{modal.close()
  for(const frame of recent.values()){
   if(!frame.hidden){
    frame.contentDocument?.querySelectorAll('dialog[open]').forEach(d=>d.close())
    frame.hidden=true
   }
  }
- if(hashMenus[location.hash.slice(1)]!==undefined)history.replaceState(null,'',location.pathname+location.search)
+
  modal.classList.remove('out')},reduce?0:155)
 }
 modal.oncancel=e=>{e.preventDefault();dismiss()}
@@ -120,14 +158,21 @@ const SPEED=2*Math.PI/44000
 const contacts=new Map()
 let pinch=null
 const limitZoom=z=>Math.max(.50,Math.min(1.58,z))
+const fallback=$('guide')
 const buttons=labels.map((label,i)=>{
- const el=document.createElement('button')
+ const el=pageInfo[i]?fallback.querySelector('a[href="'+pageInfo[i][0]+'"]'):document.createElement('button')
+ el.draggable=false
  el.className='node'
  el.innerHTML='<span class="face"><img draggable="false" alt="" src="'+icons[i]+'">'+label+'</span>'
- el.onclick=e=>{if(flat||!moved||!e.detail){if(i===0)passEvent("HonorsClick");if(i===12)passEvent("RecruitOpen");show(i)}}
+ el.onclick=e=>{if(pageInfo[i]&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return;e.preventDefault();if(flat||!moved||!e.detail){if(i===0)passEvent("HonorsClick");if(i===12)passEvent("RecruitOpen");show(i)}}
  stage.append(el)
  return el
 })
+const heading=fallback.querySelector('h1')
+heading.className='center-heading'
+heading.textContent='패스체대입시 인천송도센터'
+stage.append(heading)
+fallback.remove()
 // Six face centers and eight vertices of a cube, normalized to the same radius.
 // Every location has the same nearest-neighbour angle, acos(1/sqrt(3)).
 const gridOrder=[8,10,2,1,3,5,4,7,6,9,0,13,12]
@@ -265,7 +310,7 @@ stage.onpointerdown=e=>{
   stopMotion();moved=false;hold=point
  }
  contacts.set(e.pointerId,point)
- e.target.closest('button,main').setPointerCapture(e.pointerId)
+ e.target.closest('button,a.node,main').setPointerCapture(e.pointerId)
  if(contacts.size===2){
   moved=true;vx=vy=0
   stage.classList.add('dragging')
@@ -352,10 +397,17 @@ warm($('info'),14)
 const hashMenus={about:8,facilities:1,program:2,process:3,result:7,faq:11,consult:5,honors:0,greeting:10,partners:9,season:12}
 function route(){
  const k=location.hash.slice(1)
- if(Object.hasOwn(hashMenus,k))show(hashMenus[k])
- else if(modal.open)dismiss()
+ const id=Object.hasOwn(hashMenus,k)?hashMenus[k]:pageByPath.get(location.pathname)??history.state?.passPanel
+ restoring=true
+ try{
+  if(id!==undefined){
+   if(Object.hasOwn(hashMenus,k)&&pageInfo[id])history.replaceState(null,'',pageInfo[id][0]+location.search)
+   stack=[]
+   show(id)
+  }else if(modal.open)dismiss()
+ }finally{restoring=false}
 }
-window.addEventListener('hashchange',route)
+window.addEventListener('popstate',route)
 route()
 const recruit=$('recruit')
 recruit.textContent=isWinter?'겨울방학 신규 원생 모집':'신규 원생 모집'
