@@ -24,7 +24,7 @@
 #guide img{width:100%;height:auto;border-radius:14px}
 body:has(#guide) #stage{inset:125px 0 85px;touch-action:pan-y}
 body:has(#guide) :is(footer,#motion,#book,#recruit,#pass-dock,#core){display:none}
-</style></head>
+.pass-guide h2:not(:first-child){margin-top:32px}#guide nav.guide-links,#overview-body nav.guide-links,#overview-body nav[aria-label]{margin-top:28px;padding-top:18px;border-top:1px solid #ceddef}#overview-body details,#guide details{margin-block:20px}</style></head>
 <body>
 <div id="world">
 <header><button id="recruit" class="pill" aria-haspopup="dialog">신규 원생 모집</button><button id="home" aria-label="처음으로"><img fetchpriority="high" src="/pass-orbit-v6/header.webp" alt="PASS SONGDO"></button><div><button class="round" id="motion" aria-label="회전 멈춤"></button><button id="book" class="pill">상담 신청 ↗</button></div></header>
@@ -33,7 +33,7 @@ body:has(#guide) :is(footer,#motion,#book,#recruit,#pass-dock,#core){display:non
 </div>
 <dialog id="modal" aria-labelledby="title"><section><div class="bar"><button id="return" class="round" aria-label="이전 메뉴" hidden>←</button><h1 id="title"></h1><button id="close" class="round" aria-label="닫기">×</button></div><div id="content"></div></section></dialog>
 <dialog id="viewer"><button class="round" aria-label="확대 닫기">×</button><img alt="확대 이미지"></dialog>
-<script defer src="/pass-orbit-v6/app.js?v=20"></script>
+<script defer src="/pass-orbit-v6/app.js?v=21"></script>
 <script>window.wcs_add=window.wcs_add||{};window.wcs_add.wa="87068b8f9cf298"</script>
 <script async src="https://wcs.pstatic.net/wcslog.js" onload="if(window.wcs){wcs_do();window.flushPassEvents?.()}"></script>
 </body></html>
