@@ -26,17 +26,37 @@ f.innerHTML='<h2>재원생 회원가입</h2><p>이미 센터에서 아이디를 
 f.onsubmit=async e=>{e.preventDefault();let fields=new FormData(f),id=fields.get('user').trim().toLowerCase(),p=fields.get('p')
 if(p!==fields.get('repeat'))return msg('비밀번호가 일치하지 않습니다')
 let button=f.querySelector('.primary');button.disabled=true
-try{let r=await api('join',{id,p,name:fields.get('studentName').trim(),grade:fields.get('grade'),agree:true});f.innerHTML='<h2>가입 신청 완료</h2><p>PASS 아이디 · '+esc(id)+'</p><h3>본인 확인 코드</h3><div class=code>'+esc(r.code)+'</div><p>지금 코드를 저장하고 7일 안에 센터에서 원장님께 직접 보여 주세요. 승인 후 로그인할 수 있어요.</p><button type=button class=primary onclick="gate()">로그인으로 돌아가기</button>';f.onsubmit=e=>e.preventDefault()}finally{button.disabled=false}}}
-function reviewRows(){return !data.pending?.length?'':'<div class="panel requests"><h3>가입 승인 대기 · '+data.pending.length+'명</h3><p>학생 본인과 아이디를 확인한 뒤 학생 화면에 표시된 코드를 입력하세요. 기존 학생에게는 중복 발급하지 마세요.</p>'+data.pending.map((r,i)=>'<div class="row line"><b>'+esc(dec(r.name))+' · '+esc(dec(r.grade))+'</b><small>'+esc(r.id)+' · '+new Date(+r.time).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})+'</small><input aria-label="등록 이름" id="joinName'+i+'" value="'+esc(dec(r.name))+'" maxlength=28><input placeholder="확인 코드 8자리" id="joinCode'+i+'" maxlength=8><button class=primary onclick="reviewJoin('+i+',true)">승인</button><button onclick="reviewJoin('+i+',false)">반려</button></div>').join('')+'</div>'}
-async function reviewJoin(i,approve){let r=data.pending[i],code=$('joinCode'+i).value.trim().toUpperCase(),name=$('joinName'+i).value.trim()
-if(approve&&!/^[0-9A-F]{8}$/.test(code))return msg('학생의 확인 코드 8자리를 입력하세요.')
+try{let r=await api('join',{id,p,name:fields.get('studentName').trim(),grade:fields.get('grade'),agree:true});f.innerHTML='<h2>가입 신청 완료</h2><p>PASS 아이디 · '+esc(id)+'</p><p>관리자에게 가입 신청을 보냈습니다. 승인 후 아이디와 비밀번호로 로그인해 주세요. 신청은 7일간 유효합니다.</p><button type=button class=primary onclick="gate()">로그인으로 돌아가기</button>';f.onsubmit=e=>e.preventDefault()}finally{button.disabled=false}}}
+function approvalNotice(){return tab!==0&&data.pending?.length?'<button class=primary onclick="go(0)">가입 승인 대기 · '+data.pending.length+'명  → 학생 관리</button>':''}
+let checkingRequests=false
+async function refreshRequests(){
+ if(checkingRequests||document.hidden||!admin||!$('requestNotice'))return
+ checkingRequests=true
+ let current=data
+ try{
+ let {pending}=await api('pending')
+ if(data!==current||!admin||!Array.isArray(pending)||JSON.stringify(pending)===JSON.stringify(data.pending))return
+ let box=$('requestBox')
+ if(box&&box.contains(document.activeElement))return
+ let edits=new Map()
+ if(box)data.pending.forEach((r,i)=>edits.set(r.id+':'+r.time,$('joinName'+i)?.value))
+ data.pending=pending
+ if(box){box.innerHTML=reviewRows();pending.forEach((r,i)=>{let v=edits.get(r.id+':'+r.time);if(v!=null)$('joinName'+i).value=v})}
+ $('requestNotice').innerHTML=approvalNotice()
+ }catch(e){if(admin&&$('requestNotice'))$('requestNotice').textContent='가입 신청을 불러오지 못했습니다. 로그인 상태를 확인하세요.'}
+ finally{checkingRequests=false}
+}
+setInterval(refreshRequests,5000)
+document.addEventListener('visibilitychange',refreshRequests)
+function reviewRows(){return !data.pending?.length?'':'<div class="panel requests"><h3>가입 승인 대기 · '+data.pending.length+'명</h3><p>재원생의 이름과 학년, 아이디를 확인하고 승인해 주세요. 동명이인은 이름 뒤에 A나 B를 붙여 주세요.</p>'+data.pending.map((r,i)=>'<div class="row line"><b>'+esc(dec(r.name))+' · '+esc(dec(r.grade))+'</b><small>'+esc(r.id)+' · '+new Date(+r.time).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})+'</small><input aria-label="등록 이름" id="joinName'+i+'" value="'+esc(dec(r.name))+'" maxlength=28><button class=primary onclick="reviewJoin('+i+',true)">승인</button><button onclick="reviewJoin('+i+',false)">반려</button></div>').join('')+'</div>'}
+async function reviewJoin(i,approve){let r=data.pending[i],name=$('joinName'+i).value.trim()
 if(!confirm(r.id+' 가입 신청을 '+(approve?'승인':'반려')+'할까요?'))return
-await api('review',{id:r.id,time:r.time,approve,code,name});await load();msg(approve?'승인 완료':'반려 완료')}
+await api('review',{id:r.id,time:r.time,approve,name});await load();msg(approve?'승인 완료':'반려 완료')}
 
 async function logout(){if(busy)return;await api('logout',{});clearQuick();queue=[];resetSort();student=chosen=sportFilter=uploadSport=tag=fallback='';tab=0;await load()}
 const opts=id=>'<option value="">학생 선택</option>'+data.users.filter(u=>u.off!=='1').map(u=>'<option value="'+u.id+'" '+(id===u.id?'selected':'')+'>'+esc(dec(u.name))+' · '+u.id+'</option>').join('')
 function go(n){if(!busy){if(quick.length&&!confirm('간편 등록에서 선택한 영상 목록을 비울까요?'))return;tab=n;render()}}
-function render(){route(admin?"admin":"videos");clearPreview();clearQuick();app.innerHTML=(!data.media?'<div class=panel><strong>독립 서버 테스트 중</strong> · 영상 저장소는 아직 연결되지 않았습니다.</div>':'')+'<div class=eyebrow>PASS / '+(admin?'ADMIN':data.coach?'COACH':'MY ARCHIVE')+'</div><h1>'+(admin?'실기 영상 관리':esc(data.name)+(data.coach?' 강사 · 간편 등록':'님의 실기 영상'))+'</h1>'+(admin?'<div class="grid stats">'+[['재원생',data.users.filter(u=>u.off!=='1').length+'명'],['보관 영상',data.files.length+'개'],['사용 용량',(data.files.reduce((a,f)=>a+f.size,0)/1e9).toFixed(2)+' GB']].map(([k,v])=>'<div class=stat><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div class=tabs>'+['학생 관리','영상 등록','영상 보관함','강사 관리','간편 등록'].map((s,i)=>'<button class="'+(tab===i?'sel':'')+'" onclick="go('+i+')">'+s+'</button>').join('')+'</div>':'')+'<section id=content></section>';if(data.coach||(admin&&tab===4))mobile();else if(admin&&tab===3)staff();else if(admin&&tab===0)people();else if(admin&&tab===1)upload();else library();if(!data.media)document.querySelectorAll('#pick,#dir,#camFile,#galFile,#camera,#gallery,.drop button').forEach(el=>el.disabled=true)}
+function render(){route(admin?"admin":"videos");clearPreview();clearQuick();app.innerHTML=(!data.media?'<div class=panel><strong>독립 서버 테스트 중</strong> · 영상 저장소는 아직 연결되지 않았습니다.</div>':'')+'<div class=eyebrow>PASS / '+(admin?'ADMIN':data.coach?'COACH':'MY ARCHIVE')+'</div><h1>'+(admin?'실기 영상 관리':esc(data.name)+(data.coach?' 강사 · 간편 등록':'님의 실기 영상'))+'</h1>'+(admin?'<div class="grid stats">'+[['재원생',data.users.filter(u=>u.off!=='1').length+'명'],['보관 영상',data.files.length+'개'],['사용 용량',(data.files.reduce((a,f)=>a+f.size,0)/1e9).toFixed(2)+' GB']].map(([k,v])=>'<div class=stat><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div id=requestNotice aria-live=polite>'+approvalNotice()+'</div><div class=tabs>'+['학생 관리','영상 등록','영상 보관함','강사 관리','간편 등록'].map((s,i)=>'<button class="'+(tab===i?'sel':'')+'" onclick="go('+i+')">'+s+'</button>').join('')+'</div>':'')+'<section id=content></section>';if(data.coach||(admin&&tab===4))mobile();else if(admin&&tab===3)staff();else if(admin&&tab===0)people();else if(admin&&tab===1)upload();else library();if(!data.media)document.querySelectorAll('#pick,#dir,#camFile,#galFile,#camera,#gallery,.drop button').forEach(el=>el.disabled=true)}
 let quick=[],quickURL=''
 function clearQuick(){quick=[];if(quickURL)URL.revokeObjectURL(quickURL);quickURL=''}
 function staff(){
@@ -73,7 +93,7 @@ let gradeFilter='',stateFilter='',findName=''
 function menu(arr,current){return arr.map(s=>'<option '+(s===current?'selected':'')+'>'+esc(s)+'</option>').join('')}
 function nextId(used,prefix='pass'){let n=1;while(used.has(prefix+String(n).padStart(3,'0')))n++;return prefix+String(n).padStart(3,'0')}
 function people(){
-$('content').innerHTML=reviewRows()+'<div class=panel><div class=row><h3>학생 계정 발급</h3><button class=end onclick="importList()">엑셀 일괄 등록</button></div><form class=row id=add><input name=studentName placeholder="학생 이름" required maxlength=28><select name=grade aria-label="신규 학년">'+menu(grades)+'</select><input name=login aria-label="아이디" pattern="[a-z0-9_-]{3,24}" value="'+nextId(new Set([...data.users,...(data.coaches||[])].map(u=>u.id)))+'" required><button class=primary>＋ 학생 등록</button></form><small>아이디는 자동으로 채워지며 변경할 수 있습니다. 동명이인은 이름 뒤에 A, B를 붙여 주세요.</small></div><div class=panel><div class=row><h3 id=total></h3><input placeholder="이름 또는 아이디 검색" value="'+esc(findName)+'" oninput="findName=this.value;rows()"><select aria-label="학년 필터" onchange="gradeFilter=this.value;rows()"><option value="">전체 학년</option>'+menu(grades,gradeFilter)+'</select><select aria-label="상태 필터" onchange="stateFilter=this.value;rows()"><option value="">전체 상태</option>'+menu(states,stateFilter)+'</select></div><p>재원생만 로그인할 수 있습니다. 상태를 변경해도 보관 중인 영상은 유지됩니다.</p><div id=members></div></div>'
+$('content').innerHTML='<div id=requestBox aria-live=polite>'+reviewRows()+'</div>'+'<div class=panel><div class=row><h3>학생 계정 발급</h3><button class=end onclick="importList()">엑셀 일괄 등록</button></div><form class=row id=add><input name=studentName placeholder="학생 이름" required maxlength=28><select name=grade aria-label="신규 학년">'+menu(grades)+'</select><input name=login aria-label="아이디" pattern="[a-z0-9_-]{3,24}" value="'+nextId(new Set([...data.users,...(data.coaches||[])].map(u=>u.id)))+'" required><button class=primary>＋ 학생 등록</button></form><small>아이디는 자동으로 채워지며 변경할 수 있습니다. 동명이인은 이름 뒤에 A, B를 붙여 주세요.</small></div><div class=panel><div class=row><h3 id=total></h3><input placeholder="이름 또는 아이디 검색" value="'+esc(findName)+'" oninput="findName=this.value;rows()"><select aria-label="학년 필터" onchange="gradeFilter=this.value;rows()"><option value="">전체 학년</option>'+menu(grades,gradeFilter)+'</select><select aria-label="상태 필터" onchange="stateFilter=this.value;rows()"><option value="">전체 상태</option>'+menu(states,stateFilter)+'</select></div><p>재원생만 로그인할 수 있습니다. 상태를 변경해도 보관 중인 영상은 유지됩니다.</p><div id=members></div></div>'
 $('add').onsubmit=e=>{e.preventDefault();let f=e.target,n=f.studentName.value.trim();if(data.users.some(u=>dec(u.name)===n))return msg('같은 이름이 있습니다. 동명이인은 구분해서 입력하세요.');issue(f.login.value,n,f.grade.value)};rows()}
 const gradeOf=u=>dec(u.grade||'미지정'),stateOf=u=>dec(u.status||(u.off==='1'?'휴원':'재원'))
 function rows(){let list=data.users.filter(u=>(!gradeFilter||gradeOf(u)===gradeFilter)&&(!stateFilter||stateOf(u)===stateFilter)&&(dec(u.name)+' '+u.id).includes(findName.trim()))
