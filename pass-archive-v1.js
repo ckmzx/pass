@@ -26,7 +26,7 @@ app.innerHTML='<div class=gate><div class=hero><img class=mark src="/pass-orbit-
 $('auth').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),p=f.get('p');if((setup||temp)&&p!==f.get('confirm'))return msg('비밀번호가 일치하지 않습니다');await api(setup?'setup':temp?'password':'login',{id:f.get('user').trim().toLowerCase(),p,invite:f.get('invite'),old:f.get('old')});await load();if(setup)msg('관리자 등록 완료 · 새 비밀번호로 로그인하세요');if(temp)msg('새 비밀번호로 로그인하세요')}}
 function joinForm(){route("signup");
 let f=$('auth')
-f.innerHTML='<h2>재원생 회원가입</h2><p>이미 센터에서 아이디를 받았다면 기존 계정으로 로그인하세요.</p><label>이름<input name=studentName maxlength=28 required autocomplete=name></label><label>학년<select name=grade>'+menu(grades)+'</select></label><label>아이디<input name=user required autocapitalize=none autocomplete=username placeholder="영문 소문자로 시작 · 4~24자" maxlength=24 minlength=4></label><label>비밀번호<input type=password name=p required autocomplete=new-password minlength=8 maxlength=128 placeholder="8자 이상"></label><label>비밀번호 확인<input type=password name=repeat required autocomplete=new-password></label><p>패스체대입시 인천송도센터는 본인 확인과 영상 제공을 위해 이름, 학년, 아이디, 비밀번호 해시를 저장합니다. 미승인 신청은 7일 후 만료되고 다음 관리 시 삭제됩니다. 승인 계정은 삭제 요청 전까지 유지됩니다.</p><label class=agree><input type=checkbox required>개인정보 수집·이용에 동의합니다. 동의하지 않으면 가입할 수 없습니다.</label><button class=primary>가입 신청</button><button type=button onclick="gate()">로그인으로 돌아가기</button>'
+f.innerHTML='<h2>재원생 회원가입</h2><p>이미 센터에서 아이디를 받았다면 기존 계정으로 로그인하세요.</p><label>이름<input name=studentName maxlength=28 required autocomplete=name></label><label>학년<select name=grade>'+menu(grades.filter(g=>!['중1','중2','중3'].includes(g)))+'</select></label><label>아이디<input name=user required autocapitalize=none autocomplete=username placeholder="영문 소문자로 시작 · 4~24자" maxlength=24 minlength=4></label><label>비밀번호<input type=password name=p required autocomplete=new-password minlength=8 maxlength=128 placeholder="8자 이상"></label><label>비밀번호 확인<input type=password name=repeat required autocomplete=new-password></label><p>패스체대입시 인천송도센터는 본인 확인과 영상 제공을 위해 이름, 학년, 아이디, 비밀번호 해시를 저장합니다. 미승인 신청은 7일 후 만료되고 다음 관리 시 삭제됩니다. 승인 계정은 삭제 요청 전까지 유지됩니다.</p><label class=agree><input type=checkbox required>개인정보 수집·이용에 동의합니다. 동의하지 않으면 가입할 수 없습니다.</label><button class=primary>가입 신청</button><button type=button onclick="gate()">로그인으로 돌아가기</button>'
 f.onsubmit=async e=>{e.preventDefault();let fields=new FormData(f),id=fields.get('user').trim().toLowerCase(),p=fields.get('p')
 if(p!==fields.get('repeat'))return msg('비밀번호가 일치하지 않습니다')
 let button=f.querySelector('.primary');button.disabled=true
@@ -92,7 +92,7 @@ note.textContent=who+' · '+sport+' · '+total+'개 등록 완료';$('nextStuden
 }catch(e){note.textContent=(total-quick.length)+'개 완료 · '+e.message+' · 남은 목록을 확인하세요'}
 finally{busy=false;locked.forEach(el=>el.disabled=false);quickDraw();if(admin){try{let fresh=await api('state');if(fresh.id==='admin'){data.files=fresh.files.sort((a,b)=>b.date.localeCompare(a.date)||a.file.localeCompare(b.file));let stats=document.querySelectorAll('.stat b');if(stats.length===3){stats[1].textContent=data.files.length+'개';stats[2].textContent=(data.files.reduce((n,f)=>n+f.size,0)/1e9).toFixed(2)+' GB'}}}catch{msg('목록은 새로고침 후 확인하세요')}}}}
 
-const grades=['미지정','중1','중2','중3','고1','고2','고3','N수생','기타'],states=['재원','휴원','퇴원','졸업']
+const grades=['미지정','중1','중2','중3','중3 이하','고1','고2','고3','N수생','기타'],states=['재원','휴원','퇴원','졸업']
 const filterGrade=g=>['중1','중2','중3'].includes(g)?'중3 이하':g
 const gradeOptions=[...new Set(grades.map(filterGrade))]
 let gradeFilter='',stateFilter='',findName=''
