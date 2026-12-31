@@ -98,7 +98,23 @@ $('add').onsubmit=e=>{e.preventDefault();let f=e.target,n=f.studentName.value.tr
 const gradeOf=u=>dec(u.grade||'미지정'),stateOf=u=>dec(u.status||(u.off==='1'?'휴원':'재원'))
 function rows(){let list=data.users.filter(u=>(!gradeFilter||gradeOf(u)===gradeFilter)&&(!stateFilter||stateOf(u)===stateFilter)&&(dec(u.name)+' '+u.id).includes(findName.trim()))
 $('total').textContent='학생 명단 · '+list.length+'명'
-$('members').innerHTML=list.map(u=>'<div class="row line member"><div><b>'+esc(dec(u.name))+'</b> <small>'+u.id+'</small> <span class=badge>'+data.files.filter(f=>f.id===u.id).length+'개</span><br><small>마지막 로그인 '+(u.last?new Date(+u.last).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'기록 없음')+'</small></div><form class="row end" data-id="'+u.id+'" onsubmit="editMember(event)"><select aria-label="학년" name=grade>'+menu(grades,gradeOf(u))+'</select><select aria-label="재원 상태" name=status>'+menu(states,stateOf(u))+'</select><button>저장</button><button type=button onclick="issue(this.form.dataset.id)">비밀번호 재발급</button></form></div>').join('')||'<div class=empty>표시할 학생이 없습니다.</div>'}
+$('members').innerHTML=list.map(u=>'<div class="row line member"><div><b>'+esc(dec(u.name))+'</b> <small>'+u.id+'</small> <span class=badge>'+data.files.filter(f=>f.id===u.id).length+'개</span><br><small>마지막 로그인 '+(u.last?new Date(+u.last).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'기록 없음')+'</small></div><form class="row end" data-id="'+u.id+'" onsubmit="editMember(event)"><select aria-label="학년" name=grade>'+menu(grades,gradeOf(u))+'</select><select aria-label="재원 상태" name=status>'+menu(states,stateOf(u))+'</select><button>저장</button><button type=button onclick="issue(this.form.dataset.id)">비밀번호 재발급</button><button type=button style="color:#b42318" onclick="eraseStudent(this.form.dataset.id)">영구 삭제</button></form></div>').join('')||'<div class=empty>표시할 학생이 없습니다.</div>'}
+async function eraseStudent(id){
+ let m=$('modal'),p=await api('erasePreview',{id})
+ if(m.open)return
+ m.oncancel=null;m.onclose=()=>m.innerHTML=''
+ m.innerHTML='<h2>학생 영구 삭제</h2><p><b>'+esc(p.name)+' · '+esc(id)+'</b></p><p>이 보관함에서 계정, 로그인 기록, 영상 <b>'+p.count+'개</b>를 삭제합니다. 복구할 수 없습니다.</p><p>영상을 보관하려면 재원 상태를 퇴원으로 바꾸세요.</p><form><label>확인을 위해 아이디 <b>'+esc(id)+'</b>를 입력하세요<input name=typed autocomplete=off autocapitalize=none required></label><p role=alert style="color:#b42318"></p><div class=row><button type=button>취소</button><button type=submit disabled style="background:#b42318;color:white">영구 삭제</button></div></form>'
+ let f=m.querySelector('form'),btn=f.querySelector('[type=submit]'),cancel=f.querySelector('button')
+ cancel.onclick=()=>m.close()
+ f.oninput=()=>btn.disabled=f.typed.value!==id
+ f.onsubmit=async e=>{
+ e.preventDefault();if(btn.disabled||f.typed.value!==id)return
+ btn.disabled=cancel.disabled=f.typed.disabled=true;m.oncancel=e=>e.preventDefault()
+ try{await api('eraseStudent',{id,confirmId:f.typed.value,count:p.count,revision:p.revision})}
+ catch(err){f.querySelector('[role=alert]').textContent=err.message+' 창을 닫고 다시 확인하세요.';cancel.disabled=false;m.oncancel=null;return}
+ m.close();m.oncancel=null;await load();msg('학생 계정과 영상을 삭제했습니다')}
+ m.showModal()
+}
 async function editMember(e){e.preventDefault();let f=e.target,id=f.dataset.id,u=data.users.find(r=>r.id===id),status=f.elements.status.value;if(status!==stateOf(u)&&!confirm(dec(u.name)+' 학생을 '+status+' 상태로 변경할까요? '+(status==='재원'?'로그인이 허용됩니다.':'접속이 중지됩니다.')))return;await api('profile',{id,status,grade:f.grade.value});await load();msg('학생 정보를 저장했습니다')}
 async function issue(id,name,grade){if(!name&&!confirm(id+'의 비밀번호를 재발급할까요? 기존 비밀번호는 사용할 수 없게 됩니다.'))return;let {p}=await api(name?'student':'reset',{id,name,grade});if(name)gradeFilter=stateFilter=findName='';credentials([{name:name||dec(data.users.find(u=>u.id===id).name),id,p}]);await load()}
 function credentials(records){let m=$('modal');m.oncancel=null;m.onclose=()=>m.innerHTML='';m.innerHTML='<h3>계정 발급 결과 · '+records.filter(r=>r.p).length+'명</h3><p>임시 비밀번호는 이 창에서만 확인할 수 있어요. 학생에게는 본인 정보만 전달하세요.</p><div class=results>'+records.map(r=>'<div class="row line"><b>'+esc(r.name)+'</b><span>'+esc(r.id)+'</span><code>'+esc(r.p||r.error)+'</code></div>').join('')+'</div><button class=primary onclick="this.parentNode.close()">확인</button>';if(!m.open)m.showModal()}
