@@ -65,9 +65,31 @@ function go(n){if(!busy){if(quick.length&&!confirm('간편 등록에서 선택�
 function render(){route(admin?"admin":"videos");clearPreview();clearQuick();if(data.director)return directorView();app.innerHTML=(!data.media?'<div class=panel><strong>독립 서버 테스트 중</strong> · 영상 저장소는 아직 연결되지 않았습니다.</div>':'')+'<div class=eyebrow>PASS / '+(admin?'ADMIN':data.coach?'COACH':'MY ARCHIVE')+'</div><h1>'+(admin?'실기 영상 관리 <button style="font-size:13px;vertical-align:middle" onclick="go(5)">보안·기록</button>':esc(data.name)+(data.coach?' 강사 · 간편 등록':'님의 실기 영상'))+'</h1>'+(admin?'<div class="grid stats">'+[['재원생',data.users.filter(u=>u.off!=='1').length+'명'],['보관 영상',data.files.length+'개'],['사용 용량',(data.files.reduce((a,f)=>a+f.size,0)/1e9).toFixed(2)+' GB']].map(([k,v])=>'<div class=stat><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div id=requestNotice aria-live=polite>'+approvalNotice()+'</div><div class=tabs>'+['학생 관리','영상 등록','영상 보관함','강사·원장 관리','간편 등록','보안·기록'].map((s,i)=>'<button class="'+(tab===i?'sel':'')+'" onclick="go('+i+')">'+s+'</button>').join('')+'</div>':'')+'<section id=content></section>';if(admin&&tab===5)securePage();else if(data.coach||(admin&&tab===4))mobile();else if(admin&&tab===3)staff();else if(admin&&tab===0)people();else if(admin&&tab===1)upload();else library();if(!data.media)document.querySelectorAll('#pick,#dir,#camFile,#galFile,#camera,#gallery,.drop button').forEach(el=>el.disabled=true)}
 let quick=[],quickURL=''
 function clearQuick(){quick=[];if(quickURL)URL.revokeObjectURL(quickURL);quickURL=''}
+async function removeStaff(i){
+ const user=data.coaches[i],id=user.id,m=$('modal'),info=await api('staffPreview',{id})
+ if(m.open||info.role!==user.role||info.name!==dec(user.name))return msg('명단을 새로고침해 주세요.')
+ m.onclose=()=>m.replaceChildren();m.oncancel=null
+ m.innerHTML='<h2>'+(info.role==='director'?'원장':'강사')+' 계정 삭제</h2><p><b>'+esc(info.name)+' · '+esc(id)+'</b></p><p>계정은 복구할 수 없으며 기존 로그인도 종료됩니다. 이 계정이 등록한 학생 영상과 작업 기록은 유지됩니다.</p><form><label>삭제할 아이디를 입력하세요<input style="display:block;width:100%;margin:10px 0" name=typed required autocomplete=off autocapitalize=none></label><p role=alert></p><div class=row><button type=button>취소</button><button type=submit style="background:#b42318;color:white" disabled>계정 삭제</button></div></form>'
+ const f=m.querySelector('form'),submit=f.querySelector('[type=submit]'),cancel=f.querySelector('[type=button]')
+ cancel.onclick=()=>m.close();f.oninput=()=>submit.disabled=f.typed.value!==id
+ f.onsubmit=async e=>{
+ e.preventDefault();if(submit.disabled||f.typed.value!==id)return
+ submit.disabled=cancel.disabled=f.typed.disabled=true;m.oncancel=e=>e.preventDefault()
+ try{await api('eraseStaff',{id,confirmId:f.typed.value,revision:info.revision})}
+ catch(err){cancel.disabled=false;m.oncancel=null;f.querySelector('[role=alert]').textContent=err.message;return}
+ m.close();m.oncancel=null;await load();msg('계정을 삭제했습니다. 학생 영상은 유지됩니다.')
+ }
+ m.showModal()
+}
+function directorUpload(){
+ if(!data.director||busy)return
+ tab=1;checkpoint();app.innerHTML='<div class=row><h1>영상 등록</h1><button class=end onclick="history.back()">학생 명단으로 돌아가기</button></div><section id=content></section>'
+ mobile();window.scrollTo(0,0)
+}
 function directorView(){
+ tab=0;
  student='';chosen='all';sportFilter='';page=0
- app.innerHTML='<div class=eyebrow>PASS / DIRECTOR</div><h1>학생별 영상 열람</h1><section class=panel><div class=row><h3>학생 명단 · '+data.users.length+'명</h3><input id=dsearch type=search placeholder="이름 또는 아이디 검색" aria-label="학생 검색"><button id=dall class="primary end">전체 영상 · '+data.files.length+'개</button></div><div id=dlist style="max-height:40vh;overflow:auto"></div></section><h2 id=dtitle>전체 영상</h2><section id=content></section>'
+ app.innerHTML='<div class=eyebrow>PASS / DIRECTOR</div><div class=row><h1>학생별 영상 열람</h1><button class="primary end" onclick="directorUpload()">영상 등록</button></div><section class=panel><div class=row><h3>학생 명단 · '+data.users.length+'명</h3><input id=dsearch type=search placeholder="이름 또는 아이디 검색" aria-label="학생 검색"><button id=dall class="primary end">전체 영상 · '+data.files.length+'개</button></div><div id=dlist style="max-height:40vh;overflow:auto"></div></section><h2 id=dtitle>전체 영상</h2><section id=content></section>'
  function draw(){
  const q=$('dsearch').value.trim().toLowerCase()
  $('dlist').innerHTML=data.users.filter(u=>(dec(u.name)+' '+u.id).toLowerCase().includes(q)).map(u=>'<div class="row line"><b>'+esc(dec(u.name))+'</b><small>'+esc(u.id)+' · '+esc(gradeOf(u))+' · '+esc(stateOf(u))+'</small><button type=button data-person="'+esc(u.id)+'" class="end '+(student===u.id?'primary':'')+'">영상 보기 · '+data.files.filter(f=>f.id===u.id).length+'개</button></div>').join('')||'<p>표시할 학생이 없습니다.</p>'
@@ -87,10 +109,10 @@ function directorTitle(){
  for(const b of $('dlist').querySelectorAll('[data-person]'))b.classList.toggle('primary',b.dataset.person===student)
 }
 function staff(){
-$('content').innerHTML='<section class=panel><h3>강사·원장 계정 발급</h3><p>강사는 영상 등록만, 원장은 전체 학생 명단과 모든 영상 열람만 가능합니다. 원장은 등록·수정·삭제와 설정 변경을 할 수 없습니다.</p><form id=staffForm class=row><select name=kind aria-label="계정 등급"><option value=coach>강사 · 등록</option><option value=director>원장 · 열람 전용</option></select><input required maxlength=28 name=teacher placeholder="이름"><input required name=login pattern="[a-z0-9_-]{3,24}" placeholder="아이디" value="'+nextId(new Set([...data.users,...data.coaches].map(u=>u.id)),'coach')+'"><button class=primary>계정 발급</button></form></section><section class=panel><h3>강사·원장 명단 · '+data.coaches.length+'명</h3>'+(data.coaches.map((u,i)=>'<div class="row line"><span class=badge>'+(u.role==='director'?'원장 · 열람 전용':'강사')+'</span><b>'+esc(dec(u.name))+'</b><small>'+u.id+'</small><span class=badge>'+(u.off==='1'?'접속 중지':'활성')+'</span><button class=end onclick="staffEdit('+i+',true)">비밀번호 재발급</button><button onclick="staffEdit('+i+',false)">'+(u.off==='1'?'접속 허용':'접속 중지')+'</button></div>').join('')||'<p>첫 계정을 발급하면 이곳에서 관리할 수 있어요.</p>')+'</section>'
+$('content').innerHTML='<section class=panel><h3>강사·원장 계정 발급</h3><p>강사는 영상 등록만, 원장은 전체 학생과 영상을 조회하고 재원생 영상을 등록할 수 있습니다. 원장은 수정·삭제와 설정 변경을 할 수 없습니다.</p><form id=staffForm class=row><select name=kind aria-label="계정 등급"><option value=coach>강사 · 등록</option><option value=director>원장 · 열람 및 등록</option></select><input required maxlength=28 name=teacher placeholder="이름"><input required name=login pattern="[a-z0-9_-]{3,24}" placeholder="아이디" value="'+nextId(new Set([...data.users,...data.coaches].map(u=>u.id)),'coach')+'"><button class=primary>계정 발급</button></form></section><section class=panel><h3>강사·원장 명단 · '+data.coaches.length+'명</h3>'+(data.coaches.map((u,i)=>'<div class="row line"><span class=badge>'+(u.role==='director'?'원장 · 열람 및 등록':'강사')+'</span><b>'+esc(dec(u.name))+'</b><small>'+u.id+'</small><span class=badge>'+(u.off==='1'?'접속 중지':'활성')+'</span><button class=end onclick="staffEdit('+i+',true)">비밀번호 재발급</button><button onclick="staffEdit('+i+',false)">'+(u.off==='1'?'접속 허용':'접속 중지')+'</button><button type=button style="color:#b42318" onclick="removeStaff('+i+')">계정 삭제</button></div>').join('')||'<p>첫 계정을 발급하면 이곳에서 관리할 수 있어요.</p>')+'</section>'
 const sf=$('staffForm'),used=new Set([...data.users,...data.coaches].map(u=>u.id))
 sf.elements.kind.onchange=()=>{if(/^(coach|director)[0-9]+$/.test(sf.login.value))sf.login.value=nextId(used,sf.elements.kind.value)}
-$('staffForm').onsubmit=async e=>{e.preventDefault();let f=e.target,id=f.login.value,name=f.teacher.value.trim();let director=f.elements.kind.value==='director';if(!name||!confirm(name+' ('+id+')'+(director?' 원장에게 전체 학생 명단과 모든 영상의 열람 권한을 부여할까요?':' 강사에게 재원생 명단 조회 및 영상 등록 권한을 부여할까요?')))return;let {p}=await api(director?'director':'coach',{id,name,confirmViewAll:director});credentials([{id,name,p}]);await load()}}
+$('staffForm').onsubmit=async e=>{e.preventDefault();let f=e.target,id=f.login.value,name=f.teacher.value.trim();let director=f.elements.kind.value==='director';if(!name||!confirm(name+' ('+id+')'+(director?' 원장에게 전체 학생 명단과 모든 영상의 열람 및 영상 등록 권한을 부여할까요?':' 강사에게 재원생 명단 조회 및 영상 등록 권한을 부여할까요?')))return;let {p}=await api(director?'director':'coach',{id,name,confirmViewAll:director});credentials([{id,name,p}]);await load()}}
 async function staffEdit(i,reset){let u=data.coaches[i],id=u.id,name=dec(u.name);if(!confirm(name+(u.role==='director'?' 원장':' 강사')+' 계정의 '+(reset?'비밀번호를 재발급':'접속 상태를 변경')+'할까요?'))return;let result=await api(reset?'reset':'toggle',{id});if(reset)credentials([{id,name,p:result.p}]);await load()}
 function mobile(){
 $('content').innerHTML='<section class="panel quick"><div class=row><b>실기 영상 등록</b><span class="badge end">재원생 '+data.users.filter(u=>u.off!=="1").length+'명</span></div><label for=qdate>등록일</label><input id=qdate type=date value="'+today()+'"><label>종목</label>'+sportPicker('quickSport')+'<label for=qsearch>학생</label><input id=qsearch placeholder="이름 또는 아이디 검색"><select aria-label="등록할 학생" id=qstudent>'+opts('')+'</select><div class=actions><button id=camera>카메라 촬영</button><button id=gallery>갤러리 선택</button></div><input id=camFile hidden type=file accept="video/*" capture="environment"><input id=galFile hidden multiple type=file accept="video/*"><small>MP4 · MOV 지원. 120fps는 기본 카메라로 촬영 후 갤러리에서 선택하세요.</small><div id=queueView></div><progress id=qprogress max=1 value=0 hidden></progress><div role=status id=feedback></div><button class=primary id=qsend disabled>선택 영상 등록</button><button hidden id=nextStudent>다음 학생 선택</button></section>'
@@ -348,6 +370,11 @@ window.addEventListener('popstate',e=>{
  }
  if(busy){checkpoint();msg('진행 중인 작업이 끝난 뒤 이동하세요.');return}
  if($('modal').open){$('modal').close();checkpoint();return}
+ if(data.director&&tab===1){
+ if(quick.length&&!confirm('선택한 파일 목록을 비우고 학생 명단으로 돌아갈까요?')){checkpoint();return}
+ clearQuick();tab=0;load().catch(()=>{directorView();msg('목록을 새로고침해 주세요.')});return
+ }
+ if(data.director&&e.state?.tab===1){restoring=true;try{directorUpload()}finally{restoring=false}return}
  if(e.state?.pass&&e.state.tab===tab&&(e.state.preview||null)===(studentView?.id||null)&&$('content')&&(!admin&&!data.coach||studentView||tab===2)){
  chosen=e.state.chosen||'';sportFilter=e.state.sportFilter||'';page=e.state.page||0;student=(data.director||admin&&!studentView)?e.state.student||'':'';library(false);return
  }
