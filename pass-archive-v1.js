@@ -104,7 +104,27 @@ $('add').onsubmit=e=>{e.preventDefault();let f=e.target,n=f.studentName.value.tr
 const gradeOf=u=>dec(u.grade||'미지정'),stateOf=u=>dec(u.status||(u.off==='1'?'휴원':'재원'))
 function rows(){let list=data.users.filter(u=>(!gradeFilter||filterGrade(gradeOf(u))===gradeFilter)&&(!stateFilter||stateOf(u)===stateFilter)&&(dec(u.name)+' '+u.id).includes(findName.trim()))
 $('total').textContent='학생 명단 · '+list.length+'명'
-$('members').innerHTML=list.map(u=>'<div class="row line member"><div><b>'+esc(dec(u.name))+'</b> <small>'+u.id+'</small> <span class=badge>'+data.files.filter(f=>f.id===u.id).length+'개</span><br><small>마지막 로그인 '+(u.last?new Date(+u.last).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'기록 없음')+'</small></div><form class="row end" data-id="'+u.id+'" onsubmit="editMember(event)"><select aria-label="학년" name=grade>'+menu(grades,gradeOf(u))+'</select><select aria-label="재원 상태" name=status>'+menu(states,stateOf(u))+'</select><button>저장</button><button type=button onclick="issue(this.form.dataset.id)">비밀번호 재발급</button><button type=button style="color:#b42318" onclick="eraseStudent(this.form.dataset.id)">영구 삭제</button></form></div>').join('')||'<div class=empty>표시할 학생이 없습니다.</div>'}
+$('members').innerHTML=list.map(u=>'<div class="row line member"><div><b>'+esc(dec(u.name))+'</b> <small>'+u.id+'</small> <span class=badge>'+data.files.filter(f=>f.id===u.id).length+'개</span><br><small>마지막 로그인 '+(u.last?new Date(+u.last).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'기록 없음')+'</small></div><form class="row end" data-id="'+u.id+'" onsubmit="editMember(event)"><select aria-label="학년" name=grade>'+menu(grades,gradeOf(u))+'</select><select aria-label="재원 상태" name=status>'+menu(states,stateOf(u))+'</select><button>저장</button><button type=button onclick="renameStudent(this.form.dataset.id)">이름 수정</button><button type=button onclick="issue(this.form.dataset.id)">비밀번호 재발급</button><button type=button style="color:#b42318" onclick="eraseStudent(this.form.dataset.id)">영구 삭제</button></form></div>').join('')||'<div class=empty>표시할 학생이 없습니다.</div>'}
+function renameStudent(id){
+ const u=data.users.find(v=>v.id===id),m=$('modal'),before=dec(u.name)
+ if(m.open)return
+ m.oncancel=null;m.onclose=()=>m.innerHTML=''
+ m.innerHTML='<h2>학생 이름 수정</h2><p>아이디 <b>'+esc(id)+'</b> · '+esc(gradeOf(u))+'</p><form><label>학생 이름<input name="nickname" style="display:block;width:100%;margin:8px 0" required maxlength="28" autocomplete="off" placeholder="예) 김민준A"></label><p>학생 본인과 강사에게도 변경한 이름이 표시됩니다. 아이디와 영상은 그대로 유지됩니다.</p><p role=alert style="color:#b42318"></p><div class=row><button type=button>취소</button><button class=primary>저장</button></div></form>'
+ const f=m.querySelector('form'),field=f.elements.nickname,save=f.querySelector('.primary'),cancel=f.querySelector('[type=button]')
+ field.value=before;cancel.onclick=()=>m.close()
+ f.onsubmit=async e=>{
+ e.preventDefault()
+ const name=field.value.trim()
+ if(name===before)return m.close()
+ if(save.disabled)return
+ save.disabled=cancel.disabled=true;m.oncancel=e=>e.preventDefault()
+ try{await api('rename',{id,before,name})}
+ catch(error){f.querySelector('[role=alert]').textContent=error.message;save.disabled=cancel.disabled=false;m.oncancel=null;return}
+ m.close();m.oncancel=null;if(findName&&!((name+' '+id).includes(findName.trim())))findName=''
+ await load();msg('학생 이름을 변경했습니다')
+ }
+ m.showModal();field.select()
+}
 async function eraseStudent(id){
  let m=$('modal'),p=await api('erasePreview',{id})
  if(m.open)return
