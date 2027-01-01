@@ -18,7 +18,7 @@ async function api(path,x){
  if(path==='logout'||path==='password'||path==='state'&&!v.id)sessionStorage.removeItem('passSession')
  return v
 }
-async function load(){data=await api('state');admin=data.id==='admin';$('account').innerHTML=data.id?'<button onclick="logout()">로그아웃</button>':''
+async function load(){data=await api('state');studentView=null;admin=data.id==='admin';$('account').innerHTML=data.id?'<button onclick="logout()">로그아웃</button>':''
 if(!data.id||data.temp){let signup=location.pathname==='/signup/';gate();if(signup&&!data.id&&!data.setup)joinForm();return}
 data.users.sort((a,b)=>dec(a.name).localeCompare(dec(b.name),'ko'));data.files.sort((a,b)=>b.date.localeCompare(a.date)||a.file.localeCompare(b.file));render()}
 function gate(){route("login");let setup=data.setup,temp=data.temp,heading=setup?'관리자 계정 설정':temp?'비밀번호 변경':'로그인'
@@ -104,7 +104,7 @@ $('add').onsubmit=e=>{e.preventDefault();let f=e.target,n=f.studentName.value.tr
 const gradeOf=u=>dec(u.grade||'미지정'),stateOf=u=>dec(u.status||(u.off==='1'?'휴원':'재원'))
 function rows(){let list=data.users.filter(u=>(!gradeFilter||filterGrade(gradeOf(u))===gradeFilter)&&(!stateFilter||stateOf(u)===stateFilter)&&(dec(u.name)+' '+u.id).includes(findName.trim()))
 $('total').textContent='학생 명단 · '+list.length+'명'
-$('members').innerHTML=list.map(u=>'<div class="row line member"><div><b>'+esc(dec(u.name))+'</b> <small>'+u.id+'</small> <span class=badge>'+data.files.filter(f=>f.id===u.id).length+'개</span><br><small>마지막 로그인 '+(u.last?new Date(+u.last).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'기록 없음')+'</small></div><form class="row end" data-id="'+u.id+'" onsubmit="editMember(event)"><select aria-label="학년" name=grade>'+menu(grades,gradeOf(u))+'</select><select aria-label="재원 상태" name=status>'+menu(states,stateOf(u))+'</select><button>저장</button><button type=button onclick="renameStudent(this.form.dataset.id)">이름 수정</button><button type=button onclick="issue(this.form.dataset.id)">비밀번호 재발급</button><button type=button style="color:#b42318" onclick="eraseStudent(this.form.dataset.id)">영구 삭제</button></form></div>').join('')||'<div class=empty>표시할 학생이 없습니다.</div>'}
+$('members').innerHTML=list.map(u=>'<div class="row line member"><div><b>'+esc(dec(u.name))+'</b> <small>'+u.id+'</small> <span class=badge>'+data.files.filter(f=>f.id===u.id).length+'개</span><br><small>마지막 로그인 '+(u.last?new Date(+u.last).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'기록 없음')+'</small></div><form class="row end" data-id="'+u.id+'" onsubmit="editMember(event)"><select aria-label="학년" name=grade>'+menu(grades,gradeOf(u))+'</select><select aria-label="재원 상태" name=status>'+menu(states,stateOf(u))+'</select><button>저장</button><button type=button style="color:#104cbd" onclick="viewAsStudent(this.form.dataset.id)">학생 화면 보기</button><button type=button onclick="renameStudent(this.form.dataset.id)">이름 수정</button><button type=button onclick="issue(this.form.dataset.id)">비밀번호 재발급</button><button type=button style="color:#b42318" onclick="eraseStudent(this.form.dataset.id)">영구 삭제</button></form></div>').join('')||'<div class=empty>표시할 학생이 없습니다.</div>'}
 function renameStudent(id){
  const u=data.users.find(v=>v.id===id),m=$('modal'),before=dec(u.name)
  if(m.open)return
@@ -189,7 +189,31 @@ if(!sport)return msg('목록에서 종목을 선택하세요.')
 if(!confirm(keys.length+'개 영상의 종목을 '+sport+'로 변경할까요?'))return
 busy=true;$('applySport').disabled=true
 try{await api('sport',{keys,sport:sport==='미분류'?'':sport});sportFilter='';await load();msg(keys.length+'개 영상의 종목을 저장했습니다')}finally{busy=false;if($('applySport'))$('applySport').disabled=!marked.size}}
+let studentView=null
+function viewAsStudent(id){
+ if(!admin||busy||studentView)return
+ const person=data.users.find(u=>u.id===id)
+ if(!person)return
+ const title=esc(dec(person.name))
+ studentView={id,student,chosen,sportFilter,page,scroll:window.scrollY,source:data}
+ student=chosen=sportFilter='';page=0
+ app.innerHTML='<div class="row panel" style="padding:14px 18px"><div><b>학생 화면 미리보기</b><br><small>'+title+' · '+esc(id)+(person.off==='1'?' · 현재 로그인 중지 상태':'')+'</small></div><button class="primary end" onclick="exitStudentView()">학생 관리로 돌아가기</button></div><div class=eyebrow>PASS / MY ARCHIVE</div><h1>'+title+'님의 실기 영상</h1><section id=content></section>'
+ window.scrollTo(0,0);library()
+}
+function exitStudentView(){
+ if(!studentView)return
+ const prev=studentView;studentView=null
+ student=prev.student;chosen=prev.chosen;sportFilter=prev.sportFilter;page=prev.page
+ tab=0;render();window.scrollTo(0,prev.scroll);refreshRequests()
+}
 function library(reset=true){
+ if(studentView&&admin&&studentView.source===data){
+ const id=studentView.id
+ return drawLibrary(reset,false,{users:[],files:data.files.filter(f=>f.id===id&&+f.end>Date.now())})
+ }
+ return drawLibrary(reset,admin,data)
+}
+function drawLibrary(reset,admin,data){
 if(reset)page=0;marked.clear()
 let all=data.files.filter(f=>!student||student===f.id),dates=[...new Set(all.map(f=>f.date))]
 if(chosen!=='all'&&!dates.includes(chosen))chosen=dates[0]
